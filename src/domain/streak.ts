@@ -19,6 +19,7 @@ export function calculateStreak(
 
   // weekly_n
   const n = freq.n;
+  if (n <= 0) return 0;
   const currentWeekStart = startOfWeek(today, weekStart);
   const currentCount = countInRange(done, currentWeekStart, addDays(currentWeekStart, 6));
   let streak = currentCount >= n ? 1 : 0;

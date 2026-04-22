@@ -99,4 +99,11 @@ describe('calculateStreak — weekly_n', () => {
     ];
     expect(calculateStreak(weeklyN(3), completions, today, 'mon')).toBe(1);
   });
+
+  it('returns 0 (no infinite loop) when n is 0 or negative', () => {
+    const today = new Date(2026, 3, 22);
+    const completions = ['2026-04-20', '2026-04-21', '2026-04-22'];
+    expect(calculateStreak(weeklyN(0), completions, today, 'mon')).toBe(0);
+    expect(calculateStreak(weeklyN(-1), completions, today, 'mon')).toBe(0);
+  });
 });
