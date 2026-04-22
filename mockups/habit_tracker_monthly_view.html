@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Habit Tracker – Monthly View</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #f0efeb; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 2rem; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  .phone { width: 340px; background: #ffffff; border: 0.5px solid #d3d1c7; border-radius: 36px; overflow: hidden; }
+  .status-bar { padding: 14px 24px 6px; display: flex; justify-content: space-between; font-size: 11px; font-weight: 500; color: #888780; }
+  .header { padding: 8px 20px 12px; border-bottom: 0.5px solid #e8e6e1; }
+  .header-top { display: flex; justify-content: space-between; align-items: center; }
+  .back-btn { font-size: 12px; color: #0F6E56; cursor: pointer; }
+  .month-nav { display: flex; align-items: center; gap: 10px; }
+  .nav-arrow { font-size: 18px; color: #888780; cursor: pointer; padding: 0 4px; user-select: none; }
+  .month-title { font-size: 17px; font-weight: 500; color: #1a1a1a; }
+  .legend { display: flex; gap: 12px; margin-top: 10px; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #888780; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .legend-dot.food { background: #EF9F27; }
+  .legend-dot.gym  { background: #1D9E75; }
+  .legend-dot.both { background: linear-gradient(135deg, #EF9F27 50%, #1D9E75 50%); }
+  .calendar { padding: 10px 16px 16px; }
+  .dow-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin-bottom: 4px; }
+  .dow { text-align: center; font-size: 10px; color: #b4b2a9; padding: 4px 0; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+  .cal-cell { aspect-ratio: 1; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; border: 0.5px solid transparent; }
+  .cal-cell:hover { background: #f5f4f0; }
+  .cal-cell.empty { cursor: default; }
+  .cal-cell.today { border: 1.5px solid #1D9E75; }
+  .cal-cell.future { opacity: .35; cursor: default; pointer-events: none; }
+  .cell-num { font-size: 11px; font-weight: 500; color: #1a1a1a; line-height: 1; }
+  .cell-num.today-num { color: #0F6E56; }
+  .cell-dots { display: flex; gap: 2px; align-items: center; }
+  .cdot { width: 5px; height: 5px; border-radius: 50%; }
+  .cdot.food { background: #EF9F27; }
+  .cdot.gym  { background: #1D9E75; }
+  .streak-row { display: flex; gap: 8px; padding: 0 16px 12px; }
+  .streak-pill { flex: 1; border: 0.5px solid #e8e6e1; border-radius: 10px; padding: 8px 10px; display: flex; align-items: center; gap: 8px; }
+  .streak-icon { font-size: 16px; }
+  .streak-num { font-size: 14px; font-weight: 500; }
+  .streak-num.food { color: #BA7517; }
+  .streak-num.gym  { color: #0F6E56; }
+  .streak-desc { font-size: 10px; color: #b4b2a9; }
+  .summary { display: flex; gap: 8px; padding: 0 16px 16px; }
+  .sum-card { flex: 1; background: #f5f4f0; border-radius: 12px; padding: 10px 12px; }
+  .sum-icon { font-size: 16px; margin-bottom: 4px; }
+  .sum-val { font-size: 20px; font-weight: 500; }
+  .sum-val.food { color: #BA7517; }
+  .sum-val.gym  { color: #0F6E56; }
+  .sum-lbl { font-size: 10px; color: #b4b2a9; margin-top: 1px; }
+  .sum-bar-wrap { margin-top: 8px; height: 4px; background: #e8e6e1; border-radius: 2px; overflow: hidden; }
+  .sum-bar { height: 100%; border-radius: 2px; }
+  .sum-bar.food { background: #EF9F27; }
+  .sum-bar.gym  { background: #1D9E75; }
+  .nav-bar { display: flex; justify-content: space-around; padding: 12px 20px 20px; border-top: 0.5px solid #e8e6e1; }
+  .nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+  .nav-dot { width: 4px; height: 4px; border-radius: 50%; }
+  .nav-dot.active { background: #1D9E75; }
+  .nav-icon { font-size: 18px; }
+  .nav-lbl { font-size: 9px; color: #b4b2a9; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar">
+    <span>9:41</span>
+    <span>●●●</span>
+  </div>
+
+  <div class="header">
+    <div class="header-top">
+      <span class="back-btn">← Today</span>
+      <div class="month-nav">
+        <span class="nav-arrow" onclick="changeMonth(-1)">‹</span>
+        <span class="month-title" id="month-label">April 2026</span>
+        <span class="nav-arrow" onclick="changeMonth(1)">›</span>
+      </div>
+      <div style="width:48px"></div>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot food"></div>Outside food</div>
+      <div class="legend-item"><div class="legend-dot gym"></div>Gym</div>
+      <div class="legend-item"><div class="legend-dot both"></div>Both</div>
+    </div>
+  </div>
+
+  <div class="calendar">
+    <div class="dow-row">
+      <div class="dow">Su</div><div class="dow">Mo</div><div class="dow">Tu</div>
+      <div class="dow">We</div><div class="dow">Th</div><div class="dow">Fr</div><div class="dow">Sa</div>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+  </div>
+
+  <div class="streak-row">
+    <div class="streak-pill">
+      <div class="streak-icon">🍔</div>
+      <div>
+        <div class="streak-num food" id="food-streak-val">3</div>
+        <div class="streak-desc">day streak</div>
+      </div>
+    </div>
+    <div class="streak-pill">
+      <div class="streak-icon">💪</div>
+      <div>
+        <div class="streak-num gym" id="gym-streak-val">4</div>
+        <div class="streak-desc">day streak</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="summary">
+    <div class="sum-card">
+      <div class="sum-icon">🍔</div>
+      <div class="sum-val food" id="food-count">14</div>
+      <div class="sum-lbl">days outside food</div>
+      <div class="sum-bar-wrap"><div class="sum-bar food" id="food-bar" style="width:67%"></div></div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-icon">💪</div>
+      <div class="sum-val gym" id="gym-count">16</div>
+      <div class="sum-lbl">gym sessions</div>
+      <div class="sum-bar-wrap"><div class="sum-bar gym" id="gym-bar" style="width:76%"></div></div>
+    </div>
+  </div>
+
+  <div class="nav-bar">
+    <div class="nav-item">
+      <div class="nav-icon">○</div>
+      <div class="nav-lbl">Today</div>
+      <div class="nav-dot"></div>
+    </div>
+    <div class="nav-item">
+      <div class="nav-icon">□</div>
+      <div class="nav-lbl" style="color:#0F6E56;">Stats</div>
+      <div class="nav-dot active"></div>
+    </div>
+    <div class="nav-item">
+      <div class="nav-icon">△</div>
+      <div class="nav-lbl">History</div>
+      <div class="nav-dot"></div>
+    </div>
+    <div class="nav-item">
+      <div class="nav-icon">◇</div>
+      <div class="nav-lbl">Profile</div>
+      <div class="nav-dot"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const TODAY = new Date(2026, 3, 21);
+  let viewYear = 2026, viewMonth = 3;
+
+  const seed = {
+    "2026-3": { food: [1,3,4,6,7,9,10,12,14,15,17,18,20], gym: [1,2,4,5,7,8,10,11,13,15,16,18,19,21] },
+    "2026-2": { food: [2,4,5,7,9,10,12,14,16,17,20,22,24,26,28], gym: [1,3,5,6,8,10,12,13,15,17,19,20,22,24,26,27] },
+    "2026-4": { food: [2,3,5], gym: [1,3,4] }
+  };
+
+  function getData(y, m) {
+    const key = y + "-" + m;
+    if (seed[key]) return seed[key];
+    const days = new Date(y, m + 1, 0).getDate();
+    const food = [], gym = [];
+    for (let d = 1; d <= days; d++) {
+      if (Math.sin(d * y * 7 + m * 13) > 0.1) food.push(d);
+      if (Math.cos(d * y * 11 + m * 17) > 0.05) gym.push(d);
+    }
+    seed[key] = { food, gym };
+    return seed[key];
+  }
+
+  function calcStreak(days, refDay) {
+    const set = new Set(days);
+    let streak = 0;
+    for (let d = refDay; d >= 1; d--) {
+      if (set.has(d)) streak++; else break;
+    }
+    return streak;
+  }
+
+  function isFuture(d) {
+    const cell = new Date(viewYear, viewMonth, d);
+    return cell > TODAY;
+  }
+
+  function render() {
+    const isCurrentMonth = (viewYear === TODAY.getFullYear() && viewMonth === TODAY.getMonth());
+    const todayDay = isCurrentMonth ? TODAY.getDate() : -1;
+    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+    const firstDow = new Date(viewYear, viewMonth, 1).getDay();
+    const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    document.getElementById("month-label").textContent = months[viewMonth] + " " + viewYear;
+
+    const data = getData(viewYear, viewMonth);
+    const foodSet = new Set(data.food);
+    const gymSet  = new Set(data.gym);
+
+    let html = "";
+    for (let i = 0; i < firstDow; i++) html += '<div class="cal-cell empty"></div>';
+    for (let d = 1; d <= daysInMonth; d++) {
+      const hasFood = foodSet.has(d);
+      const hasGym  = gymSet.has(d);
+      const isToday = d === todayDay;
+      const future  = isFuture(d);
+      let cls = "cal-cell" + (isToday ? " today" : "") + (future ? " future" : "");
+      let dots = "";
+      if (!future) {
+        if (hasFood) dots += '<div class="cdot food"></div>';
+        if (hasGym)  dots += '<div class="cdot gym"></div>';
+      }
+      html += `<div class="${cls}" onclick="toggleDay(${d})">
+        <span class="cell-num${isToday ? ' today-num' : ''}">${d}</span>
+        <div class="cell-dots">${dots}</div>
+      </div>`;
+    }
+    document.getElementById("cal-grid").innerHTML = html;
+
+    const refDay = isCurrentMonth ? TODAY.getDate() : daysInMonth;
+    const foodCount = data.food.filter(d => d <= refDay).length;
+    const gymCount  = data.gym.filter(d => d <= refDay).length;
+    document.getElementById("food-count").textContent = foodCount;
+    document.getElementById("gym-count").textContent  = gymCount;
+    document.getElementById("food-bar").style.width = Math.round(foodCount / refDay * 100) + "%";
+    document.getElementById("gym-bar").style.width  = Math.round(gymCount  / refDay * 100) + "%";
+    document.getElementById("food-streak-val").textContent = calcStreak(data.food, refDay);
+    document.getElementById("gym-streak-val").textContent  = calcStreak(data.gym,  refDay);
+  }
+
+  function toggleDay(d) {
+    if (isFuture(d)) return;
+    const data = getData(viewYear, viewMonth);
+    const fi = data.food.indexOf(d);
+    const gi = data.gym.indexOf(d);
+    if (fi === -1 && gi === -1)      { data.food.push(d); }
+    else if (fi !== -1 && gi === -1) { data.food.splice(fi, 1); data.gym.push(d); }
+    else if (fi === -1 && gi !== -1) { data.food.push(d); data.gym.push(d); }
+    else                             { data.food.splice(data.food.indexOf(d), 1); data.gym.splice(data.gym.indexOf(d), 1); }
+    render();
+  }
+
+  function changeMonth(dir) {
+    viewMonth += dir;
+    if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+    if (viewMonth < 0)  { viewMonth = 11; viewYear--; }
+    render();
+  }
+
+  render();
+</script>
+</body>
+</html>

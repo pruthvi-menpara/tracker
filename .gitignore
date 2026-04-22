@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dist-ssr/
+coverage/
+.DS_Store
+*.local
+*.tsbuildinfo
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.vercel/

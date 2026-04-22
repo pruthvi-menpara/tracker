@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HabitFlow — Design System v1.0</title>
+<style>
+  :root {
+    --green-50:#E1F5EE; --green-100:#9FE1CB; --green-200:#5DCAA5;
+    --green-400:#1D9E75; --green-600:#0F6E56; --green-800:#085041; --green-900:#04342C;
+    --amber-50:#FAEEDA; --amber-100:#FAC775; --amber-200:#EF9F27;
+    --amber-400:#BA7517; --amber-600:#854F0B; --amber-800:#633806; --amber-900:#412402;
+    --gray-50:#F7F6F2; --gray-100:#EDEBE5; --gray-200:#D3D1C7;
+    --gray-400:#888780; --gray-600:#5F5E5A; --gray-800:#2C2C2A; --gray-900:#1A1A18;
+    --blue-50:#E6F1FB; --blue-200:#85B7EB; --blue-400:#378ADD; --blue-600:#185FA5;
+    --red-50:#FCEBEB; --red-200:#F09595; --red-400:#E24B4A; --red-600:#A32D2D;
+    --coral-50:#FAECE7; --coral-200:#F0997B; --coral-400:#D85A30; --coral-600:#993C1D;
+    --teal-50:#E1F5EE; --teal-400:#1D9E75; --teal-600:#0F6E56;
+    --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif;
+    --font-mono: 'SF Mono', 'Fira Code', monospace;
+    --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-xl: 20px; --radius-full: 9999px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.07), 0 1px 2px rgba(0,0,0,.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,.08), 0 2px 4px rgba(0,0,0,.05);
+    --shadow-lg: 0 10px 28px rgba(0,0,0,.10), 0 4px 8px rgba(0,0,0,.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: var(--font-sans); background: var(--gray-50); color: var(--gray-900); line-height: 1.6; }
+
+  /* NAV */
+  .sidenav { position: fixed; top: 0; left: 0; width: 220px; height: 100vh; background: #fff; border-right: 0.5px solid var(--gray-200); overflow-y: auto; padding: 24px 0; z-index: 100; }
+  .sidenav-logo { padding: 0 20px 20px; border-bottom: 0.5px solid var(--gray-200); margin-bottom: 12px; }
+  .sidenav-logo-mark { display: inline-flex; width: 32px; height: 32px; border-radius: 8px; background: var(--green-400); align-items: center; justify-content: center; margin-bottom: 6px; }
+  .sidenav-logo-mark svg { width: 18px; height: 18px; fill: white; }
+  .sidenav-brand { font-size: 15px; font-weight: 600; color: var(--gray-900); display: block; }
+  .sidenav-ver { font-size: 11px; color: var(--gray-400); }
+  .nav-section { padding: 6px 20px 2px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--gray-400); margin-top: 8px; }
+  .nav-link { display: block; padding: 6px 20px; font-size: 13px; color: var(--gray-600); text-decoration: none; border-radius: 0; transition: background .15s, color .15s; }
+  .nav-link:hover { background: var(--gray-50); color: var(--gray-900); }
+  .nav-link.active { color: var(--green-600); font-weight: 500; background: var(--green-50); border-right: 2px solid var(--green-400); }
+
+  /* LAYOUT */
+  .main { margin-left: 220px; padding: 48px 64px; max-width: 1100px; }
+  .section { margin-bottom: 80px; }
+  .section-eyebrow { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: var(--green-400); margin-bottom: 8px; }
+  .section-title { font-size: 32px; font-weight: 700; color: var(--gray-900); margin-bottom: 8px; line-height: 1.2; }
+  .section-desc { font-size: 16px; color: var(--gray-600); max-width: 600px; margin-bottom: 40px; line-height: 1.7; }
+  .subsection { margin-bottom: 48px; }
+  .subsection-title { font-size: 18px; font-weight: 600; color: var(--gray-900); margin-bottom: 6px; padding-bottom: 10px; border-bottom: 0.5px solid var(--gray-200); }
+  .subsection-desc { font-size: 14px; color: var(--gray-600); margin-bottom: 20px; }
+
+  /* HERO */
+  .hero { background: linear-gradient(135deg, var(--green-900) 0%, var(--green-600) 100%); border-radius: var(--radius-xl); padding: 48px; margin-bottom: 64px; color: white; position: relative; overflow: hidden; }
+  .hero::after { content: ''; position: absolute; right: -40px; top: -40px; width: 240px; height: 240px; border-radius: 50%; background: rgba(255,255,255,.05); }
+  .hero-eyebrow { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; opacity: .7; margin-bottom: 12px; }
+  .hero-title { font-size: 42px; font-weight: 700; line-height: 1.1; margin-bottom: 12px; }
+  .hero-title span { color: var(--green-100); }
+  .hero-sub { font-size: 16px; opacity: .8; max-width: 480px; }
+  .hero-meta { display: flex; gap: 32px; margin-top: 32px; }
+  .hero-meta-item { }
+  .hero-meta-label { font-size: 11px; opacity: .6; text-transform: uppercase; letter-spacing: .06em; }
+  .hero-meta-val { font-size: 15px; font-weight: 500; margin-top: 2px; }
+
+  /* COLOR SYSTEM */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; }
+  .color-card { border-radius: var(--radius-lg); overflow: hidden; border: 0.5px solid var(--gray-200); background: white; }
+  .color-swatch { height: 80px; }
+  .color-info { padding: 12px; }
+  .color-name { font-size: 13px; font-weight: 600; color: var(--gray-900); }
+  .color-hex  { font-size: 12px; color: var(--gray-400); font-family: var(--font-mono); margin-top: 2px; }
+  .color-meta { font-size: 11px; color: var(--gray-400); margin-top: 4px; }
+  .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: var(--radius-full); font-size: 11px; font-weight: 500; }
+  .badge-success { background: var(--green-50); color: var(--green-600); }
+  .badge-warning { background: var(--amber-50); color: var(--amber-400); }
+  .badge-error   { background: var(--red-50);   color: var(--red-600); }
+  .badge-info    { background: var(--blue-50);   color: var(--blue-600); }
+
+  /* SEMANTIC COLORS */
+  .semantic-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .semantic-card { border-radius: var(--radius-md); padding: 16px; }
+  .semantic-card.success { background: var(--green-50); border: 0.5px solid var(--green-100); }
+  .semantic-card.warning { background: var(--amber-50); border: 0.5px solid var(--amber-100); }
+  .semantic-card.error   { background: var(--red-50);   border: 0.5px solid var(--red-200); }
+  .semantic-card.info    { background: var(--blue-50);  border: 0.5px solid var(--blue-200); }
+  .semantic-icon { font-size: 20px; margin-bottom: 8px; }
+  .semantic-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .semantic-card.success .semantic-title { color: var(--green-600); }
+  .semantic-card.warning .semantic-title { color: var(--amber-600); }
+  .semantic-card.error   .semantic-title { color: var(--red-600); }
+  .semantic-card.info    .semantic-title { color: var(--blue-600); }
+  .semantic-desc { font-size: 12px; color: var(--gray-600); }
+
+  /* DARK MODE TABLE */
+  .dm-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .dm-table th { text-align: left; padding: 10px 14px; background: var(--gray-100); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--gray-600); border-bottom: 0.5px solid var(--gray-200); }
+  .dm-table td { padding: 12px 14px; border-bottom: 0.5px solid var(--gray-100); color: var(--gray-800); vertical-align: middle; }
+  .dm-table tr:last-child td { border-bottom: none; }
+  .swatch-inline { display: inline-block; width: 16px; height: 16px; border-radius: 4px; vertical-align: middle; margin-right: 6px; border: 0.5px solid rgba(0,0,0,.08); }
+  .contrast-pass { color: var(--green-600); font-weight: 600; }
+  .contrast-fail { color: var(--red-400); font-weight: 600; }
+
+  /* TYPOGRAPHY */
+  .type-scale { display: flex; flex-direction: column; gap: 1px; }
+  .type-row { display: grid; grid-template-columns: 140px 1fr 100px 80px; align-items: center; padding: 16px; border-bottom: 0.5px solid var(--gray-100); gap: 16px; }
+  .type-row:first-child { background: var(--gray-100); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--gray-600); padding: 10px 16px; }
+  .type-meta { font-size: 12px; color: var(--gray-400); font-family: var(--font-mono); }
+  .type-sample { color: var(--gray-900); }
+
+  /* SPACING */
+  .space-grid { display: flex; flex-direction: column; gap: 8px; }
+  .space-row { display: flex; align-items: center; gap: 16px; padding: 10px 0; border-bottom: 0.5px solid var(--gray-100); }
+  .space-bar-wrap { flex: 1; }
+  .space-bar { height: 8px; background: var(--green-400); border-radius: 2px; }
+  .space-token { width: 80px; font-size: 12px; font-family: var(--font-mono); color: var(--gray-600); }
+  .space-val { width: 40px; font-size: 12px; color: var(--gray-400); }
+  .space-use { font-size: 12px; color: var(--gray-600); flex: 2; }
+
+  /* GRID VISUAL */
+  .grid-demo { display: grid; gap: 8px; padding: 20px; background: var(--green-50); border-radius: var(--radius-lg); border: 0.5px solid var(--green-100); }
+  .grid-demo.cols-12 { grid-template-columns: repeat(12, 1fr); }
+  .grid-col { height: 32px; background: rgba(29,158,117,.2); border: 0.5px solid var(--green-200); border-radius: 3px; }
+
+  /* COMPONENT CARDS */
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+  .comp-card { background: white; border: 0.5px solid var(--gray-200); border-radius: var(--radius-lg); overflow: hidden; }
+  .comp-preview { padding: 24px; background: var(--gray-50); display: flex; align-items: center; justify-content: center; min-height: 100px; border-bottom: 0.5px solid var(--gray-200); gap: 12px; flex-wrap: wrap; }
+  .comp-meta { padding: 16px; }
+  .comp-name { font-size: 14px; font-weight: 600; color: var(--gray-900); margin-bottom: 4px; }
+  .comp-desc { font-size: 12px; color: var(--gray-600); }
+  .comp-states { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .state-tag { font-size: 10px; padding: 2px 8px; border-radius: var(--radius-full); background: var(--gray-100); color: var(--gray-600); font-weight: 500; }
+
+  /* BUTTONS */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: none; border-radius: var(--radius-md); font-family: var(--font-sans); font-weight: 500; cursor: pointer; transition: all .15s; text-decoration: none; }
+  .btn-primary   { background: var(--green-400); color: white; padding: 10px 20px; font-size: 15px; }
+  .btn-primary:hover { background: var(--green-600); }
+  .btn-secondary { background: white; color: var(--green-600); border: 1px solid var(--green-200); padding: 10px 20px; font-size: 15px; }
+  .btn-secondary:hover { background: var(--green-50); }
+  .btn-ghost    { background: transparent; color: var(--green-600); padding: 10px 20px; font-size: 15px; }
+  .btn-ghost:hover { background: var(--green-50); }
+  .btn-danger   { background: var(--red-400); color: white; padding: 10px 20px; font-size: 15px; }
+  .btn-danger:hover { background: var(--red-600); }
+  .btn-sm { padding: 6px 14px; font-size: 13px; border-radius: var(--radius-sm); }
+  .btn-lg { padding: 14px 28px; font-size: 17px; border-radius: var(--radius-lg); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn-icon { width: 40px; height: 40px; padding: 0; border-radius: var(--radius-md); background: var(--gray-100); color: var(--gray-600); border: none; }
+
+  /* INPUTS */
+  .input-wrap { display: flex; flex-direction: column; gap: 4px; }
+  .input-label { font-size: 13px; font-weight: 500; color: var(--gray-800); }
+  .input { width: 100%; padding: 10px 14px; border: 1px solid var(--gray-200); border-radius: var(--radius-md); font-size: 15px; font-family: var(--font-sans); color: var(--gray-900); background: white; outline: none; transition: border-color .15s, box-shadow .15s; }
+  .input:focus { border-color: var(--green-400); box-shadow: 0 0 0 3px rgba(29,158,117,.12); }
+  .input.error { border-color: var(--red-400); }
+  .input.error:focus { box-shadow: 0 0 0 3px rgba(226,75,74,.12); }
+  .input-hint { font-size: 12px; color: var(--gray-400); }
+  .input-error-msg { font-size: 12px; color: var(--red-400); }
+
+  /* TOGGLE */
+  .toggle-wrap { display: flex; align-items: center; gap: 10px; }
+  .toggle { width: 44px; height: 26px; border-radius: 13px; background: var(--gray-200); border: none; cursor: pointer; position: relative; transition: background .2s; flex-shrink: 0; }
+  .toggle.on { background: var(--green-400); }
+  .toggle-thumb { width: 20px; height: 20px; background: white; border-radius: 50%; position: absolute; top: 3px; left: 3px; transition: left .18s; box-shadow: var(--shadow-sm); }
+  .toggle.on .toggle-thumb { left: 21px; }
+  .toggle-label { font-size: 14px; color: var(--gray-800); }
+
+  /* CHECKBOX */
+  .checkbox-wrap { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .checkbox { width: 18px; height: 18px; border: 1.5px solid var(--gray-300); border-radius: 5px; display: flex; align-items: center; justify-content: center; background: white; flex-shrink: 0; transition: all .15s; }
+  .checkbox.checked { background: var(--green-400); border-color: var(--green-400); }
+  .checkbox.checked::after { content: ''; width: 5px; height: 9px; border: 2px solid white; border-top: none; border-left: none; transform: rotate(45deg) translateY(-1px); }
+  .checkbox-text { font-size: 14px; color: var(--gray-800); }
+
+  /* ALERT */
+  .alert { display: flex; gap: 12px; padding: 14px 16px; border-radius: var(--radius-md); font-size: 14px; }
+  .alert-success { background: var(--green-50); border: 0.5px solid var(--green-100); color: var(--green-600); }
+  .alert-warning { background: var(--amber-50); border: 0.5px solid var(--amber-100); color: var(--amber-400); }
+  .alert-error   { background: var(--red-50);   border: 0.5px solid var(--red-200);   color: var(--red-600); }
+  .alert-info    { background: var(--blue-50);  border: 0.5px solid var(--blue-200);  color: var(--blue-600); }
+  .alert-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .alert-body { }
+  .alert-title { font-weight: 600; margin-bottom: 2px; }
+  .alert-msg { opacity: .85; }
+
+  /* TOAST */
+  .toast { display: inline-flex; align-items: center; gap: 10px; padding: 12px 16px; background: var(--gray-900); color: white; border-radius: var(--radius-lg); font-size: 14px; box-shadow: var(--shadow-lg); max-width: 320px; }
+  .toast-icon { font-size: 16px; }
+  .toast-close { margin-left: 8px; opacity: .5; cursor: pointer; font-size: 16px; }
+
+  /* CARD */
+  .card { background: white; border: 0.5px solid var(--gray-200); border-radius: var(--radius-lg); overflow: hidden; }
+  .card-header { padding: 16px 20px; border-bottom: 0.5px solid var(--gray-100); }
+  .card-title { font-size: 16px; font-weight: 600; color: var(--gray-900); }
+  .card-subtitle { font-size: 13px; color: var(--gray-400); margin-top: 2px; }
+  .card-body { padding: 20px; }
+  .card-footer { padding: 14px 20px; background: var(--gray-50); border-top: 0.5px solid var(--gray-100); display: flex; gap: 8px; justify-content: flex-end; }
+
+  /* AVATAR */
+  .avatar { border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 600; flex-shrink: 0; }
+  .avatar-xs { width: 24px; height: 24px; font-size: 10px; }
+  .avatar-sm { width: 32px; height: 32px; font-size: 12px; }
+  .avatar-md { width: 40px; height: 40px; font-size: 15px; }
+  .avatar-lg { width: 56px; height: 56px; font-size: 20px; }
+  .avatar-green  { background: var(--green-50);  color: var(--green-600); }
+  .avatar-amber  { background: var(--amber-50);  color: var(--amber-600); }
+  .avatar-blue   { background: var(--blue-50);   color: var(--blue-600); }
+  .avatar-coral  { background: var(--coral-50);  color: var(--coral-600); }
+
+  /* PROGRESS */
+  .progress-wrap { display: flex; flex-direction: column; gap: 6px; }
+  .progress-track { height: 8px; background: var(--gray-200); border-radius: var(--radius-full); overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: var(--radius-full); background: var(--green-400); transition: width .4s ease; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--gray-600); }
+
+  /* SKELETON */
+  .skeleton { background: linear-gradient(90deg, var(--gray-100) 25%, var(--gray-200) 50%, var(--gray-100) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: var(--radius-sm); }
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+  /* STAT CARD */
+  .stat-card { background: white; border: 0.5px solid var(--gray-200); border-radius: var(--radius-lg); padding: 20px; }
+  .stat-label { font-size: 12px; color: var(--gray-400); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+  .stat-value { font-size: 32px; font-weight: 700; color: var(--gray-900); line-height: 1; }
+  .stat-change { font-size: 13px; margin-top: 6px; }
+  .stat-up   { color: var(--green-600); }
+  .stat-down { color: var(--red-400); }
+
+  /* BREADCRUMB */
+  .breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+  .breadcrumb-item { color: var(--gray-400); text-decoration: none; }
+  .breadcrumb-item:hover { color: var(--gray-900); }
+  .breadcrumb-item.current { color: var(--gray-900); font-weight: 500; }
+  .breadcrumb-sep { color: var(--gray-300); font-size: 11px; }
+
+  /* TAB BAR */
+  .tab-bar { display: flex; gap: 2px; border-bottom: 0.5px solid var(--gray-200); }
+  .tab { padding: 10px 18px; font-size: 14px; color: var(--gray-400); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -0.5px; transition: all .15s; font-weight: 500; }
+  .tab:hover { color: var(--gray-900); }
+  .tab.active { color: var(--green-600); border-bottom-color: var(--green-400); }
+
+  /* SLIDER */
+  .slider-wrap { display: flex; flex-direction: column; gap: 8px; }
+  .slider { width: 100%; -webkit-appearance: none; height: 4px; border-radius: 2px; background: var(--gray-200); outline: none; }
+  .slider::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--green-400); cursor: pointer; box-shadow: var(--shadow-sm); border: 2px solid white; }
+
+  /* RADIO */
+  .radio-wrap { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .radio { width: 18px; height: 18px; border: 1.5px solid var(--gray-300); border-radius: 50%; display: flex; align-items: center; justify-content: center; background: white; flex-shrink: 0; }
+  .radio.selected { border-color: var(--green-400); }
+  .radio.selected::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--green-400); }
+
+  /* MODAL MOCKUP */
+  .modal-overlay { background: rgba(0,0,0,.45); border-radius: var(--radius-lg); padding: 40px; display: flex; align-items: center; justify-content: center; min-height: 200px; }
+  .modal { background: white; border-radius: var(--radius-xl); padding: 24px; max-width: 340px; width: 100%; box-shadow: var(--shadow-lg); }
+  .modal-title { font-size: 18px; font-weight: 700; color: var(--gray-900); margin-bottom: 8px; }
+  .modal-body { font-size: 14px; color: var(--gray-600); margin-bottom: 20px; line-height: 1.6; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+  /* TAG */
+  .tag { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: var(--radius-full); font-size: 12px; font-weight: 500; }
+  .tag-green  { background: var(--green-50);  color: var(--green-600); }
+  .tag-amber  { background: var(--amber-50);  color: var(--amber-600); }
+  .tag-gray   { background: var(--gray-100);  color: var(--gray-600); }
+  .tag-blue   { background: var(--blue-50);   color: var(--blue-600); }
+  .tag-red    { background: var(--red-50);    color: var(--red-600); }
+
+  /* PATTERNS */
+  .pattern-card { background: white; border: 0.5px solid var(--gray-200); border-radius: var(--radius-xl); overflow: hidden; }
+  .pattern-header { background: var(--gray-900); padding: 24px; color: white; }
+  .pattern-title { font-size: 20px; font-weight: 700; }
+  .pattern-sub { font-size: 13px; opacity: .6; margin-top: 4px; }
+  .pattern-body { padding: 24px; }
+
+  /* EMPTY STATE */
+  .empty-state { text-align: center; padding: 40px 20px; }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; opacity: .4; }
+  .empty-title { font-size: 16px; font-weight: 600; color: var(--gray-800); margin-bottom: 6px; }
+  .empty-desc  { font-size: 14px; color: var(--gray-400); max-width: 260px; margin: 0 auto 16px; }
+
+  /* TOKEN TABLE */
+  .token-block { background: var(--gray-900); border-radius: var(--radius-lg); padding: 20px; font-family: var(--font-mono); font-size: 12px; color: #9FE1CB; overflow-x: auto; line-height: 1.8; }
+  .token-key   { color: #FAC775; }
+  .token-val   { color: #9FE1CB; }
+  .token-punct { color: #5F5E5A; }
+  .token-comment { color: #5F5E5A; font-style: italic; }
+
+  /* DO/DONT */
+  .dodonts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .do-card   { background: var(--green-50); border: 0.5px solid var(--green-100); border-radius: var(--radius-lg); padding: 20px; }
+  .dont-card { background: var(--red-50);   border: 0.5px solid var(--red-200);   border-radius: var(--radius-lg); padding: 20px; }
+  .do-label   { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--green-600); margin-bottom: 8px; }
+  .dont-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--red-400);   margin-bottom: 8px; }
+  .dodonts-rule { font-size: 13px; color: var(--gray-800); line-height: 1.6; }
+
+  /* PRINCIPLES */
+  .principle-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .principle-card { background: white; border: 0.5px solid var(--gray-200); border-radius: var(--radius-xl); padding: 24px; }
+  .principle-num  { font-size: 40px; font-weight: 800; color: var(--green-100); line-height: 1; margin-bottom: 12px; }
+  .principle-title { font-size: 17px; font-weight: 700; color: var(--gray-900); margin-bottom: 8px; }
+  .principle-desc  { font-size: 13px; color: var(--gray-600); line-height: 1.7; }
+
+  /* DIVIDER */
+  .divider { height: 0.5px; background: var(--gray-200); margin: 32px 0; }
+
+  /* SPEC TABLE */
+  .spec-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .spec-table th { text-align: left; padding: 8px 12px; background: var(--gray-50); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--gray-600); border: 0.5px solid var(--gray-200); }
+  .spec-table td { padding: 10px 12px; border: 0.5px solid var(--gray-200); color: var(--gray-800); font-family: var(--font-mono); font-size: 12px; vertical-align: middle; }
+  .spec-table tr:nth-child(even) td { background: var(--gray-50); }
+
+  /* ANATOMY */
+  .anatomy-wrap { background: var(--gray-50); border: 0.5px solid var(--gray-200); border-radius: var(--radius-lg); padding: 24px; position: relative; }
+  .anatomy-item { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .anatomy-num { width: 22px; height: 22px; border-radius: 50%; background: var(--green-400); color: white; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .anatomy-label { font-size: 13px; color: var(--gray-700); }
+
+  /* IMPL */
+  .impl-block { background: white; border: 0.5px solid var(--gray-200); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 12px; }
+  .impl-title { font-size: 14px; font-weight: 600; color: var(--gray-900); margin-bottom: 8px; }
+  .impl-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+  .impl-list li { font-size: 13px; color: var(--gray-600); padding-left: 16px; position: relative; }
+  .impl-list li::before { content: '→'; position: absolute; left: 0; color: var(--green-400); }
+
+  @media (max-width: 900px) {
+    .sidenav { display: none; }
+    .main { margin-left: 0; padding: 24px 20px; }
+    .principle-grid { grid-template-columns: 1fr; }
+    .dodonts { grid-template-columns: 1fr; }
+    .semantic-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDE NAV -->
+<nav class="sidenav">
+  <div class="sidenav-logo">
+    <div class="sidenav-logo-mark">
+      <svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" stroke="white" stroke-width="2" fill="none"/><path d="M6 9l2 2 4-4" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+    </div>
+    <span class="sidenav-brand">HabitFlow</span>
+    <span class="sidenav-ver">Design System v1.0</span>
+  </div>
+  <div class="nav-section">Overview</div>
+  <a href="#intro" class="nav-link active">Introduction</a>
+  <a href="#principles" class="nav-link">Design Principles</a>
+  <div class="nav-section">Foundations</div>
+  <a href="#colors" class="nav-link">Color System</a>
+  <a href="#typography" class="nav-link">Typography</a>
+  <a href="#spacing" class="nav-link">Spacing</a>
+  <a href="#grid" class="nav-link">Layout Grid</a>
+  <div class="nav-section">Components</div>
+  <a href="#navigation" class="nav-link">Navigation</a>
+  <a href="#buttons" class="nav-link">Buttons</a>
+  <a href="#inputs" class="nav-link">Inputs</a>
+  <a href="#feedback" class="nav-link">Feedback</a>
+  <a href="#data" class="nav-link">Data Display</a>
+  <a href="#media" class="nav-link">Media</a>
+  <div class="nav-section">Patterns</div>
+  <a href="#templates" class="nav-link">Page Templates</a>
+  <a href="#states" class="nav-link">UI States</a>
+  <div class="nav-section">Tokens & Docs</div>
+  <a href="#tokens" class="nav-link">Design Tokens</a>
+  <a href="#dodonts" class="nav-link">Do's &amp; Don'ts</a>
+  <a href="#impl" class="nav-link">Implementation</a>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- HERO -->
+  <div class="hero" id="intro">
+    <div class="hero-eyebrow">Design System Documentation</div>
+    <div class="hero-title">HabitFlow<br/><span>Human Interface</span><br/>Guidelines</div>
+    <div class="hero-sub">A comprehensive design language for building consistent, accessible, and beautiful habit tracking experiences across all platforms.</div>
+    <div class="hero-meta">
+      <div class="hero-meta-item"><div class="hero-meta-label">Version</div><div class="hero-meta-val">1.0.0</div></div>
+      <div class="hero-meta-item"><div class="hero-meta-label">Updated</div><div class="hero-meta-val">April 2026</div></div>
+      <div class="hero-meta-item"><div class="hero-meta-label">Platform</div><div class="hero-meta-val">iOS · Android · Web</div></div>
+      <div class="hero-meta-item"><div class="hero-meta-label">Components</div><div class="hero-meta-val">32 Components</div></div>
+    </div>
+  </div>
+
+  <!-- PRINCIPLES -->
+  <section class="section" id="principles">
+    <div class="section-eyebrow">Foundation</div>
+    <div class="section-title">Design Principles</div>
+    <div class="section-desc">Three core beliefs that shape every design decision in HabitFlow — from the smallest icon to the largest layout.</div>
+    <div class="principle-grid">
+      <div class="principle-card">
+        <div class="principle-num">01</div>
+        <div class="principle-title">Calm Clarity</div>
+        <div class="principle-desc">Habit-building is a personal, sometimes difficult journey. Every screen should reduce cognitive load, never add to it. Use white space generously, avoid visual noise, and surface only what's necessary in the moment. A calm interface fosters calm habits.</div>
+      </div>
+      <div class="principle-card">
+        <div class="principle-num">02</div>
+        <div class="principle-title">Honest Feedback</div>
+        <div class="principle-desc">Celebrate progress without being patronising. Show data clearly — including missed days — so users can make informed decisions. Never hide failure behind cheerful animations. Trust users to handle the truth; they'll trust us back.</div>
+      </div>
+      <div class="principle-card">
+        <div class="principle-num">03</div>
+        <div class="principle-title">Effortless Action</div>
+        <div class="principle-desc">The fastest path from intent to action. Logging a habit should take one tap. Every interaction should feel native to the platform — familiar, fast, and forgiving. Friction is the enemy of habit formation; remove it at every opportunity.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COLOR SYSTEM -->
+  <section class="section" id="colors">
+    <div class="section-eyebrow">Foundations · Color</div>
+    <div class="section-title">Color System</div>
+    <div class="section-desc">Built on a two-primary palette — Vitality Green for growth and consistency, Amber for food and energy. Neutral grays carry all content. Semantic colors communicate status.</div>
+
+    <div class="subsection">
+      <div class="subsection-title">Primary Palette</div>
+      <div class="color-grid">
+        <div class="color-card">
+          <div class="color-swatch" style="background:#1D9E75"></div>
+          <div class="color-info">
+            <div class="color-name">Vitality Green</div>
+            <div class="color-hex">#1D9E75</div>
+            <div class="color-meta">RGB 29, 158, 117 · HSL 161°, 69%, 37%</div>
+            <span class="badge badge-success" style="margin-top:6px">AA 4.6:1</span>
+          </div>
+        </div>
+        <div class="color-card">
+          <div class="color-swatch" style="background:#0F6E56"></div>
+          <div class="color-info">
+            <div class="color-name">Deep Green</div>
+            <div class="color-hex">#0F6E56</div>
+            <div class="color-meta">RGB 15, 110, 86 · HSL 163°, 76%, 25%</div>
+            <span class="badge badge-success" style="margin-top:6px">AAA 7.1:1</span>
+          </div>
+        </div>
+        <div class="color-card">
+          <div class="color-swatch" style="background:#EF9F27"></div>
+          <div class="color-info">
+            <div class="color-name">Amber</div>
+            <div class="color-hex">#EF9F27</div>
+            <div class="color-meta">RGB 239, 159, 39 · HSL 36°, 85%, 54%</div>
+            <span class="badge badge-warning" style="margin-top:6px">AA Large 3.1:1</span>
+          </div>
+        </div>
+        <div class="color-card">
+          <div class="color-swatch" style="background:#BA7517"></div>
+          <div class="color-info">
+            <div class="color-name">Deep Amber</div>
+            <div class="color-hex">#BA7517</div>
+            <div class="color-meta">RGB 186, 117, 23 · HSL 36°, 78%, 41%</div>
+            <span class="badge badge-success" style="margin-top:6px">AA 4.8:1</span>
+          </div>
+        </div>
+        <div class="color-card">
+          <div class="color-swatch" style="background:#1A1A18"></div>
+          <div class="color-info">
+            <div class="color-name">Ink</div>
+            <div class="color-hex">#1A1A18</div>
+            <div class="color-meta">RGB 26, 26, 24 · HSL 60°, 4%, 10%</div>
+            <span class="badge badge-success" style="margin-top:6px">AAA 18.1:1</span>
+          </div>
+        </div>
+        <div class="color-card">
+          <div class="color-swatch" style="background:#F7F6F2"></div>
+          <div class="color-info">
+            <div class="color-name">Canvas</div>
+            <div class="color-hex">#F7F6F2</div>
+            <div class="color-meta">RGB 247, 246, 242 · HSL 50°, 33%, 96%</div>
+            <span class="badge badge-info" style="margin-top:6px">Background Only</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="subsection">
+      <div class="subsection-title">Semantic Colors</div>
+      <div class="subsection-desc">Reserved for communicating system status. Never use for decoration.</div>
+      <div class="semantic-grid">
+        <div class="semantic-card success">
+          <div class="semantic-icon">✓</div>
+          <div class="semantic-title">Success</div>
+          <div class="semantic-desc">Habit logged, streak achieved, goal met. #1D9E75 / #E1F5EE</div>
+        </div>
+        <div class="semantic-card warning">
+          <div class="semantic-icon">!</div>
+          <div class="semantic-title">Warning</div>
+          <div class="semantic-desc">Streak at risk, reminder overdue. #EF9F27 / #FAEEDA</div>
+        </div>
+        <div class="semantic-card error">
+          <div class="semantic-icon">✕</div>
+          <div class="semantic-title">Error</div>
+          <div class="semantic-desc">Failed sync, invalid input, missed goal. #E24B4A / #FCEBEB</div>
+        </div>
+        <div class="semantic-card info">
+          <div class="semantic-icon">i</div>
+          <div class="semantic-title">Info</div>
+          <div class="semantic-desc">Tips, onboarding prompts, neutral updates. #378ADD / #E6F1FB</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="subsection">
+      <div class="subsection-title">Dark Mode Equivalents</div>
+      <table class="dm-table">
+        <thead><tr><th>Token</th><th>Light Mode</th><th>Dark Mode</th><th>Contrast</th><th>WCAG</th></tr></thead>
+        <tbody>
+          <tr><td>color.surface.primary</td><td><span class="swatch-inline" style="background:#FFFFFF"></span>#FFFFFF</td><td><span class="swatch-inline" style="background:#1C1C1E"></span>#1C1C1E</td><td>21:1</td><td class="contrast-pass">AAA</td></tr>
+          <tr><td>color.surface.secondary</td><td><span class="swatch-inline" style="background:#F7F6F2"></span>#F7F6F2</td><td><span class="swatch-inline" style="background:#2C2C2E"></span>#2C2C2E</td><td>—</td><td class="contrast-pass">BG</td></tr>
+          <tr><td>color.text.primary</td><td><span class="swatch-inline" style="background:#1A1A18"></span>#1A1A18</td><td><span class="swatch-inline" style="background:#F2F2F7"></span>#F2F2F7</td><td>18.1:1</td><td class="contrast-pass">AAA</td></tr>
+          <tr><td>color.text.secondary</td><td><span class="swatch-inline" style="background:#5F5E5A"></span>#5F5E5A</td><td><span class="swatch-inline" style="background:#AEAEB2"></span>#AEAEB2</td><td>4.6:1</td><td class="contrast-pass">AA</td></tr>
+          <tr><td>color.brand.primary</td><td><span class="swatch-inline" style="background:#1D9E75"></span>#1D9E75</td><td><span class="swatch-inline" style="background:#30D158"></span>#30D158</td><td>4.6:1</td><td class="contrast-pass">AA</td></tr>
+          <tr><td>color.brand.amber</td><td><span class="swatch-inline" style="background:#EF9F27"></span>#EF9F27</td><td><span class="swatch-inline" style="background:#FFD60A"></span>#FFD60A</td><td>3.1:1</td><td class="contrast-pass">AA Lg</td></tr>
+          <tr><td>color.status.error</td><td><span class="swatch-inline" style="background:#E24B4A"></span>#E24B4A</td><td><span class="swatch-inline" style="background:#FF453A"></span>#FF453A</td><td>4.5:1</td><td class="contrast-pass">AA</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TYPOGRAPHY -->
+  <section class="section" id="typography">
+    <div class="section-eyebrow">Foundations · Typography</div>
+    <div class="section-title">Typography Scale</div>
+    <div class="section-desc">SF Pro on Apple platforms, Inter on Android and Web. A harmonious modular scale (ratio 1.25) from 11px Caption up to 48px Display. All weights from SF Pro's variable axis.</div>
+
+    <div class="subsection">
+      <div class="subsection-title">Type Scale — Desktop</div>
+      <div class="type-scale">
+        <div class="type-row"><span>Style</span><span>Sample</span><span>Size / LH</span><span>Tracking</span></div>
+        <div class="type-row">
+          <span class="type-meta">Display</span>
+          <span class="type-sample" style="font-size:48px;font-weight:700;line-height:1.05">Build better.</span>
+          <span class="type-meta">48px / 1.05</span><span class="type-meta">-0.5px</span>
+        </div>
+        <div class="type-row">
+          <span class="type-meta">Headline 1</span>
+          <span class="type-sample" style="font-size:34px;font-weight:700;line-height:1.1">My Habits</span>
+          <span class="type-meta">34px / 1.1</span><span class="type-meta">-0.3px</span>
+        </div>
+        <div class="type-row">
+          <span class="type-meta">Headline 2</span>
+          <span class="type-sample" style="font-size:28px;font-weight:600;line-height:1.15">April 2026</span>
+          <span class="type-meta">28px / 1.15</span><span class="type-meta">-0.2px</span>
+        </div>
+        <div class="type-row">
+          <span class="type-meta">Title 1</span>
+          <span class="type-sample" style="font-size:22px;font-weight:600;line-height:1.2">Outside Food</span>
+          <span class="type-meta">22px / 1.2</span><span class="type-meta">-0.1px</span>
+        </div>
+        <div class="type-row">
+          <span class="type-meta">Title 2</span>
+          <span class="type-sample" style="font-size:18px;font-weight:600;line-height:1.3">This Week</span>
+          <span class="type-meta">18px / 1.3</span><span class="type-meta">0px</span>
+        </div>
+        <div class="type-row">
+          <span class="type-meta">Body</span>
+          <span class="type-sample" style="font-size:16px;font-weight:400;line-height:1.6">Track your habits every day to build lasting routines and achieve your goals.</span>
+          <span class="type-meta">16px / 1.6</span><span class="type-meta">0px</span>
+        </div>
+        <div class="type-row">
+          <span class="type-meta">Callout</span>
+          <span class="type-sample" style="font-size:15px;font-weight:400;line-height:1.5">Logged 14 times this month</span>
+          <span class="type-meta">15px / 1.5</span><span class="type-meta">0px</span>
+        </div>
+        <div class="type-row">
+          <span class="type-meta">Subheadline</span>
+          <span class="type-sample" style="font-size:14px;font-weight:500;line-height:1.4">NOT MARKED TODAY</span>
+          <span class="type-meta">14px / 1.4</span><span class="type-meta">+0.04em</span>
+        </div>
+        <div class="type-row">
+          <span class="type-meta">Footnote</span>
+          <span class="type-sample" style="font-size:13px;font-weight:400;line-height:1.4;color:#888780">7-day streak active</span>
+          <span class="type-meta">13px / 1.4</span><span class="type-meta">0px</span>
+        </div>
+        <div class="type-row">
+          <span class="type-meta">Caption</span>
+          <span class="type-sample" style="font-size:11px;font-weight:400;line-height:1.3;color:#888780">MONDAY · APR 2026</span>
+          <span class="type-meta">11px / 1.3</span><span class="type-meta">+0.06em</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="subsection">
+      <div class="subsection-title">Accessibility Minimums</div>
+      <table class="spec-table">
+        <thead><tr><th>Context</th><th>Minimum Size</th><th>Preferred Size</th><th>Weight</th></tr></thead>
+        <tbody>
+          <tr><td>Body copy</td><td>14px</td><td>16px</td><td>400</td></tr>
+          <tr><td>Labels &amp; captions</td><td>11px</td><td>13px</td><td>400–500</td></tr>
+          <tr><td>Buttons</td><td>14px</td><td>15px</td><td>500–600</td></tr>
+          <tr><td>Navigation items</td><td>10px</td><td>12px</td><td>500</td></tr>
+          <tr><td>Input fields</td><td>16px</td><td>16px</td><td>400 (prevents iOS zoom)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SPACING -->
+  <section class="section" id="spacing">
+    <div class="section-eyebrow">Foundations · Spacing</div>
+    <div class="section-title">Spacing System</div>
+    <div class="section-desc">An 8px base unit drives all spacing. Every value is a multiple of 4 — giving a harmonious vertical rhythm and precise alignment across all viewports.</div>
+    <div class="space-grid">
+      <div class="space-row"><span class="space-token">space-1</span><span class="space-val">4px</span><div class="space-bar-wrap"><div class="space-bar" style="width:4px"></div></div><span class="space-use">Icon-to-label gap, tight inline padding</span></div>
+      <div class="space-row"><span class="space-token">space-2</span><span class="space-val">8px</span><div class="space-bar-wrap"><div class="space-bar" style="width:8px"></div></div><span class="space-use">Component internal gaps, chip padding</span></div>
+      <div class="space-row"><span class="space-token">space-3</span><span class="space-val">12px</span><div class="space-bar-wrap"><div class="space-bar" style="width:12px"></div></div><span class="space-use">List item padding, form field gap</span></div>
+      <div class="space-row"><span class="space-token">space-4</span><span class="space-val">16px</span><div class="space-bar-wrap"><div class="space-bar" style="width:16px"></div></div><span class="space-use">Card padding, section internal spacing</span></div>
+      <div class="space-row"><span class="space-token">space-6</span><span class="space-val">24px</span><div class="space-bar-wrap"><div class="space-bar" style="width:24px"></div></div><span class="space-use">Card margin, modal padding, screen gutters</span></div>
+      <div class="space-row"><span class="space-token">space-8</span><span class="space-val">32px</span><div class="space-bar-wrap"><div class="space-bar" style="width:32px"></div></div><span class="space-use">Section dividers, large component padding</span></div>
+      <div class="space-row"><span class="space-token">space-12</span><span class="space-val">48px</span><div class="space-bar-wrap"><div class="space-bar" style="width:48px"></div></div><span class="space-use">Page section breaks, hero padding</span></div>
+      <div class="space-row"><span class="space-token">space-16</span><span class="space-val">64px</span><div class="space-bar-wrap"><div class="space-bar" style="width:64px"></div></div><span class="space-use">Major content sections on desktop</span></div>
+      <div class="space-row"><span class="space-token">space-24</span><span class="space-val">96px</span><div class="space-bar-wrap"><div class="space-bar" style="width:96px"></div></div><span class="space-use">Hero sections, full-bleed banners</span></div>
+      <div class="space-row"><span class="space-token">space-32</span><span class="space-val">128px</span><div class="space-bar-wrap"><div class="space-bar" style="width:128px"></div></div><span class="space-use">Page-level vertical rhythm (desktop only)</span></div>
+    </div>
+  </section>
+
+  <!-- GRID -->
+  <section class="section" id="grid">
+    <div class="section-eyebrow">Foundations · Layout</div>
+    <div class="section-title">Layout Grid</div>
+    <div class="section-desc">A 12-column grid scales from mobile to desktop. Margins and gutters grow with viewport to prevent content from feeling cramped or lost.</div>
+
+    <div class="subsection">
+      <div class="subsection-title">12-Column Grid — Desktop (1440px)</div>
+      <div class="grid-demo cols-12">
+        <div class="grid-col"></div><div class="grid-col"></div><div class="grid-col"></div>
+        <div class="grid-col"></div><div class="grid-col"></div><div class="grid-col"></div>
+        <div class="grid-col"></div><div class="grid-col"></div><div class="grid-col"></div>
+        <div class="grid-col"></div><div class="grid-col"></div><div class="grid-col"></div>
+      </div>
+    </div>
+
+    <div class="subsection">
+      <div class="subsection-title">Breakpoint Specs</div>
+      <table class="spec-table">
+        <thead><tr><th>Breakpoint</th><th>Width</th><th>Columns</th><th>Gutters</th><th>Margins</th><th>Max Content</th></tr></thead>
+        <tbody>
+          <tr><td>Mobile</td><td>375px</td><td>4</td><td>16px</td><td>16px</td><td>343px</td></tr>
+          <tr><td>Mobile L</td><td>430px</td><td>4</td><td>16px</td><td>20px</td><td>390px</td></tr>
+          <tr><td>Tablet</td><td>768px</td><td>8</td><td>20px</td><td>32px</td><td>704px</td></tr>
+          <tr><td>Tablet L</td><td>1024px</td><td>12</td><td>24px</td><td>48px</td><td>928px</td></tr>
+          <tr><td>Desktop</td><td>1280px</td><td>12</td><td>24px</td><td>64px</td><td>1152px</td></tr>
+          <tr><td>Desktop XL</td><td>1440px</td><td>12</td><td>32px</td><td>80px</td><td>1280px</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="subsection">
+      <div class="subsection-title">Safe Areas (Notched Devices)</div>
+      <table class="spec-table">
+        <thead><tr><th>Area</th><th>iOS (Dynamic Island)</th><th>iOS (Home Indicator)</th><th>Android</th></tr></thead>
+        <tbody>
+          <tr><td>Top</td><td>59px</td><td>44px</td><td>24–48px (system)</td></tr>
+          <tr><td>Bottom</td><td>34px</td><td>34px</td><td>0–16px (system)</td></tr>
+          <tr><td>Left / Right</td><td>0px</td><td>0px</td><td>0px</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- NAVIGATION COMPONENTS -->
+  <section class="section" id="navigation">
+    <div class="section-eyebrow">Components · Navigation</div>
+    <div class="section-title">Navigation</div>
+    <div class="section-desc">Navigation components orient the user and give them confidence about where they are and where they can go.</div>
+
+    <div class="subsection">
+      <div class="subsection-title">Tab Bar</div>
+      <div class="comp-card" style="max-width:480px">
+        <div class="comp-preview">
+          <div style="width:100%;background:white;border-top:0.5px solid #e8e6e1;display:flex;justify-content:space-around;padding:10px 0 20px;">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer">
+              <div style="width:22px;height:22px;background:#1D9E75;border-radius:50%;display:flex;align-items:center;justify-content:center"><span style="color:white;font-size:12px">○</span></div>
+              <span style="font-size:10px;color:#0F6E56;font-weight:500">Today</span>
+              <div style="width:4px;height:4px;border-radius:50%;background:#1D9E75"></div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer">
+              <div style="width:22px;height:22px;background:#f5f4f0;border-radius:50%;display:flex;align-items:center;justify-content:center"><span style="color:#888;font-size:12px">□</span></div>
+              <span style="font-size:10px;color:#888">Stats</span>
+              <div style="width:4px;height:4px;border-radius:50%;background:transparent"></div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer">
+              <div style="width:22px;height:22px;background:#f5f4f0;border-radius:50%;display:flex;align-items:center;justify-content:center"><span style="color:#888;font-size:12px">△</span></div>
+              <span style="font-size:10px;color:#888">History</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer">
+              <div style="width:22px;height:22px;background:#f5f4f0;border-radius:50%;display:flex;align-items:center;justify-content:center"><span style="color:#888;font-size:12px">◇</span></div>
+              <span style="font-size:10px;color:#888">Profile</span>
+            </div>
+          </div>
+        </div>
+        <div class="comp-meta">
+          <div class="comp-name">Tab Bar</div>
+          <div class="comp-desc">Primary navigation for 3–5 top-level destinations. Always visible on mobile. Active state: filled icon + green label + indicator dot.</div>
+          <div class="comp-states"><span class="state-tag">Default</span><span class="state-tag">Active</span><span class="state-tag">Badge</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="subsection">
+      <div class="subsection-title">Breadcrumbs</div>
+      <div class="comp-card" style="max-width:480px">
+        <div class="comp-preview">
+          <div class="breadcrumb">
+            <a href="#" class="breadcrumb-item">Home</a>
+            <span class="breadcrumb-sep">›</span>
+            <a href="#" class="breadcrumb-item">Habits</a>
+            <span class="breadcrumb-sep">›</span>
+            <span class="breadcrumb-item current">Outside Food</span>
+          </div>
+        </div>
+        <div class="comp-meta">
+          <div class="comp-name">Breadcrumbs</div>
+          <div class="comp-desc">Web only. Shows hierarchical location. Current page is non-clickable. Use › as separator at 11px.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="subsection">
+      <div class="subsection-title">Tab Bar (Web / Horizontal)</div>
+      <div class="comp-card" style="max-width:480px">
+        <div class="comp-preview">
+          <div class="tab-bar" style="width:100%">
+            <div class="tab active">Overview</div>
+            <div class="tab">Weekly</div>
+            <div class="tab">Monthly</div>
+            <div class="tab">Settings</div>
+          </div>
+        </div>
+        <div class="comp-meta">
+          <div class="comp-name">Horizontal Tabs</div>
+          <div class="comp-desc">Web content switching within a page. Max 5 tabs. Use 2px green underline for active state.</div>
+          <div class="comp-states"><span class="state-tag">Default</span><span class="state-tag">Active</span><span class="state-tag">Hover</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUTTONS -->
+  <section class="section" id="buttons">
+    <div class="section-eyebrow">Components · Input</div>
+    <div class="section-title">Buttons</div>
+    <div class="section-desc">Six button variants handle every action hierarchy from primary CTAs to destructive actions. Minimum tap target 44×44pt on mobile (Apple HIG requirement).</div>
+    <div class="comp-grid">
+      <div class="comp-card">
+        <div class="comp-preview"><button class="btn btn-primary">Log Habit</button></div>
+        <div class="comp-meta"><div class="comp-name">Primary</div><div class="comp-desc">One primary button per view. Used for the single most important action.</div><div class="comp-states"><span class="state-tag">Default</span><span class="state-tag">Hover</span><span class="state-tag">Disabled</span></div></div>
+      </div>
+      <div class="comp-card">
+        <div class="comp-preview"><button class="btn btn-secondary">View Stats</button></div>
+        <div class="comp-meta"><div class="comp-name">Secondary</div><div class="comp-desc">Supporting actions. Pairs with Primary. White bg + green border.</div><div class="comp-states"><span class="state-tag">Default</span><span class="state-tag">Hover</span><span class="state-tag">Disabled</span></div></div>
+      </div>
+      <div class="comp-card">
+        <div class="comp-preview"><button class="btn btn-ghost">Skip for now</button></div>
+        <div class="comp-meta"><div class="comp-name">Ghost / Text</div><div class="comp-desc">Low-emphasis actions in dense contexts. No background or border.</div></div>
+      </div>
+      <div class="comp-card">
+        <div class="comp-preview"><button class="btn btn-danger">Delete Habit</button></div>
+        <div class="comp-meta"><div class="comp-name">Destructive</div><div class="comp-desc">Irreversible actions only. Always paired with a confirmation modal.</div></div>
+      </div>
+      <div class="comp-card">
+        <div class="comp-preview" style="gap:8px"><button class="btn btn-primary btn-sm">Small</button><button class="btn btn-primary">Medium</button><button class="btn btn-primary btn-lg">Large</button></div>
+        <div class="comp-meta"><div class="comp-name">Size Variants</div><div class="comp-desc">SM: 32px height, 13px. MD: 40px, 15px. LG: 52px, 17px. Maintain 44pt minimum on mobile.</div></div>
+      </div>
+      <div class="comp-card">
+        <div class="comp-preview"><button class="btn btn-primary" disabled>Disabled</button><button class="btn btn-secondary" disabled style="margin-left:8px">Disabled</button></div>
+        <div class="comp-meta"><div class="comp-name">Disabled State</div><div class="comp-desc">40% opacity. Never hide — show why disabled via tooltip or helper text.</div></div>
+      </div>
+    </div>
+
+    <div class="subsection" style="margin-top:32px">
+      <div class="subsection-title">Button Anatomy &amp; Specs</div>
+      <div class="anatomy-wrap">
+        <div style="display:inline-flex;align-items:center;gap:8px;background:#1D9E75;color:white;border-radius:10px;padding:10px 20px;font-size:15px;font-weight:500;margin-bottom:20px">
+          <span>✓</span><span>Log Habit</span>
+        </div>
+        <div class="anatomy-item"><div class="anatomy-num">1</div><div class="anatomy-label">Container — border-radius: 10px, height: 40px, padding: 10px 20px</div></div>
+        <div class="anatomy-item"><div class="anatomy-num">2</div><div class="anatomy-label">Leading Icon (optional) — 16×16px, gap: 8px from label</div></div>
+        <div class="anatomy-item"><div class="anatomy-num">3</div><div class="anatomy-label">Label — 15px, font-weight: 500, SF Pro / Inter</div></div>
+        <div class="anatomy-item"><div class="anatomy-num">4</div><div class="anatomy-label">Trailing Icon (optional) — 16×16px, gap: 8px from label</div></div>
+        <div class="anatomy-item"><div class="anatomy-num">5</div><div class="anatomy-label">Focus Ring — 3px offset, rgba(29,158,117,.35) on keyboard focus</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INPUTS -->
+  <section class="section" id="inputs">
+    <div class="section-eyebrow">Components · Input</div>
+    <div class="section-title">Form Controls</div>
+    <div class="section-desc">All inputs meet WCAG 2.1 AA. Labels always visible (never placeholder-only). Error messages descriptive, not just colour-coded.</div>
+    <div class="comp-grid">
+      <div class="comp-card">
+        <div class="comp-preview" style="flex-direction:column;align-items:stretch;gap:12px;padding:20px">
+          <div class="input-wrap">
+            <label class="input-label">Habit Name</label>
+            <input class="input" type="text" value="Gym" />
+            <span class="input-hint">Give it a short, memorable name</span>
+          </div>
+          <div class="input-wrap">
+            <label class="input-label">Goal</label>
+            <input class="input error" type="text" value="" placeholder="e.g. 5 times/week"/>
+            <span class="input-error-msg">Please set a weekly goal</span>
+          </div>
+        </div>
+        <div class="comp-meta"><div class="comp-name">Text Input</div><div class="comp-desc">Default + error states. 16px text prevents iOS auto-zoom. Floating label on focus.</div><div class="comp-states"><span class="state-tag">Empty</span><span class="state-tag">Filled</span><span class="state-tag">Focus</span><span class="state-tag">Error</span><span class="state-tag">Disabled</span></div></div>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-preview" style="flex-direction:column;gap:12px">
+          <div class="toggle-wrap">
+            <button class="toggle on" onclick="this.classList.toggle('on')"><div class="toggle-thumb"></div></button>
+            <span class="toggle-label">Daily reminder</span>
+          </div>
+          <div class="toggle-wrap">
+            <button class="toggle" onclick="this.classList.toggle('on')"><div class="toggle-thumb"></div></button>
+            <span class="toggle-label">Streak notifications</span>
+          </div>
+        </div>
+        <div class="comp-meta"><div class="comp-name">Toggle</div><div class="comp-desc">For binary on/off settings. Tap anywhere on the row to toggle. Animated thumb slides on state change.</div><div class="comp-states"><span class="state-tag">Off</span><span class="state-tag">On</span><span class="state-tag">Disabled</span></div></div>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-preview" style="flex-direction:column;gap:10px">
+          <div class="checkbox-wrap" onclick="this.querySelector('.checkbox').classList.toggle('checked')">
+            <div class="checkbox checked"></div>
+            <span class="checkbox-text">Outside Food</span>
+          </div>
+          <div class="checkbox-wrap" onclick="this.querySelector('.checkbox').classList.toggle('checked')">
+            <div class="checkbox"></div>
+            <span class="checkbox-text">Gym</span>
+          </div>
+          <div class="checkbox-wrap" onclick="this.querySelector('.checkbox').classList.toggle('checked')">
+            <div class="checkbox checked"></div>
+            <span class="checkbox-text">Meditation</span>
+          </div>
+        </div>
+        <div class="comp-meta"><div class="comp-name">Checkbox</div><div class="comp-desc">Multi-select option lists. 18×18px touch target extended to full row for accessibility.</div><div class="comp-states"><span class="state-tag">Unchecked</span><span class="state-tag">Checked</span><span class="state-tag">Indeterminate</span></div></div>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-preview" style="flex-direction:column;gap:10px">
+          <div class="radio-wrap"><div class="radio selected"></div><span class="checkbox-text">Daily</span></div>
+          <div class="radio-wrap"><div class="radio"></div><span class="checkbox-text">Weekdays only</span></div>
+          <div class="radio-wrap"><div class="radio"></div><span class="checkbox-text">Custom days</span></div>
+        </div>
+        <div class="comp-meta"><div class="comp-name">Radio Button</div><div class="comp-desc">Mutually exclusive single-select. Always show all options simultaneously (no hidden states).</div></div>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-preview" style="flex-direction:column;gap:8px;width:100%;padding:20px">
+          <div class="slider-wrap">
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:#888">
+              <span>Goal frequency</span><span style="color:#1D9E75;font-weight:500">5× / week</span>
+            </div>
+            <input class="slider" type="range" min="1" max="7" value="5"/>
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:#b4b2a9"><span>1</span><span>7</span></div>
+          </div>
+        </div>
+        <div class="comp-meta"><div class="comp-name">Slider</div><div class="comp-desc">Continuous value selection. Show current value readout. Thumb: 20×20px with shadow.</div></div>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-preview">
+          <div style="position:relative;display:inline-block">
+            <select class="input" style="padding-right:32px;appearance:none;cursor:pointer">
+              <option>Every day</option>
+              <option>Weekdays</option>
+              <option>Weekends</option>
+              <option>Custom</option>
+            </select>
+            <span style="position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#888;pointer-events:none;font-size:12px">▾</span>
+          </div>
+        </div>
+        <div class="comp-meta"><div class="comp-name">Dropdown / Select</div><div class="comp-desc">Use native selects on mobile for OS-level accessibility. Custom dropdowns only on desktop.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEEDBACK -->
+  <section class="section" id="feedback">
+    <div class="section-eyebrow">Components · Feedback</div>
+    <div class="section-title">Feedback &amp; Status</div>
+    <div class="section-desc">Every action deserves an honest response. These components communicate system status clearly — success, failure, loading, and informational states.</div>
+    <div class="comp-grid">
+      <div class="comp-card">
+        <div class="comp-preview" style="flex-direction:column;gap:8px;align-items:stretch;padding:20px">
+          <div class="alert alert-success"><span class="alert-icon">✓</span><div class="alert-body"><div class="alert-title">Habit logged!</div><div class="alert-msg">Gym streak: 5 days and counting.</div></div></div>
+          <div class="alert alert-warning"><span class="alert-icon">!</span><div class="alert-body"><div class="alert-title">Streak at risk</div><div class="alert-msg">Log today before midnight.</div></div></div>
+          <div class="alert alert-error"><span class="alert-icon">✕</span><div class="alert-body"><div class="alert-title">Sync failed</div><div class="alert-msg">Check your connection and retry.</div></div></div>
+          <div class="alert alert-info"><span class="alert-icon">i</span><div class="alert-body"><div class="alert-title">Tip</div><div class="alert-msg">Log at the same time daily for best results.</div></div></div>
+        </div>
+        <div class="comp-meta"><div class="comp-name">Alert Banner</div><div class="comp-desc">Inline contextual feedback. Dismissible. Icon + title + body. Never auto-dismiss errors.</div><div class="comp-states"><span class="state-tag">Success</span><span class="state-tag">Warning</span><span class="state-tag">Error</span><span class="state-tag">Info</span></div></div>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-preview"><div class="toast"><span class="toast-icon">✓</span><span>Gym logged for today</span><span class="toast-close">✕</span></div></div>
+        <div class="comp-meta"><div class="comp-name">Toast Notification</div><div class="comp-desc">Temporary feedback (3s). Bottom of screen on mobile, top-right on desktop. Max 1 at a time. Auto-dismiss success/info. Keep errors until dismissed.</div><div class="comp-states"><span class="state-tag">Success</span><span class="state-tag">Error</span><span class="state-tag">Loading</span></div></div>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-preview">
+          <div class="modal-overlay" style="width:100%">
+            <div class="modal">
+              <div class="modal-title">Delete habit?</div>
+              <div class="modal-body">This will permanently delete "Outside Food" and all its history. This cannot be undone.</div>
+              <div class="modal-actions"><button class="btn btn-ghost btn-sm">Cancel</button><button class="btn btn-danger btn-sm">Delete</button></div>
+            </div>
+          </div>
+        </div>
+        <div class="comp-meta"><div class="comp-name">Modal / Dialog</div><div class="comp-desc">Confirmation for destructive or irreversible actions. Always offer a clear escape (Cancel). Dismiss on backdrop tap for non-destructive modals only.</div><div class="comp-states"><span class="state-tag">Confirmation</span><span class="state-tag">Form</span><span class="state-tag">Alert</span></div></div>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-preview" style="flex-direction:column;gap:12px;width:100%;padding:20px">
+          <div class="progress-wrap">
+            <div class="progress-label"><span>Gym this month</span><span style="color:#1D9E75;font-weight:500">76%</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width:76%;background:#1D9E75"></div></div>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-label"><span>Outside food</span><span style="color:#BA7517;font-weight:500">67%</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width:67%;background:#EF9F27"></div></div>
+          </div>
+        </div>
+        <div class="comp-meta"><div class="comp-name">Progress Bar</div><div class="comp-desc">Linear progress for measurable goals. Always show percentage. 8px height for habit bars; 4px for loading states.</div></div>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-preview" style="flex-direction:column;gap:8px;width:100%;padding:20px">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="skeleton" style="width:40px;height:40px;border-radius:50%"></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+              <div class="skeleton" style="height:14px;width:60%"></div>
+              <div class="skeleton" style="height:12px;width:40%"></div>
+            </div>
+          </div>
+          <div class="skeleton" style="height:80px;width:100%;border-radius:10px;margin-top:4px"></div>
+        </div>
+        <div class="comp-meta"><div class="comp-name">Skeleton Screen</div><div class="comp-desc">Show on initial data load (&gt;300ms). Match exact layout of real content. Shimmer animation left-to-right at 1.4s. Never show spinner + skeleton together.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DATA DISPLAY -->
+  <section class="section" id="data">
+    <div class="section-eyebrow">Components · Data</div>
+    <div class="section-title">Data Display</div>
+    <div class="section-desc">Present habit data with clarity and honesty. Never bury bad numbers — good design helps users confront reality and improve.</div>
+    <div class="comp-grid">
+      <div class="comp-card">
+        <div class="comp-preview" style="gap:12px">
+          <div class="stat-card" style="flex:1">
+            <div class="stat-label">Gym Sessions</div>
+            <div class="stat-value" style="color:#0F6E56">16</div>
+            <div class="stat-change stat-up">↑ 4 vs last month</div>
+          </div>
+          <div class="stat-card" style="flex:1">
+            <div class="stat-label">Outside Food</div>
+            <div class="stat-value" style="color:#BA7517">14</div>
+            <div class="stat-change stat-down">↑ 2 vs last month</div>
+          </div>
+        </div>
+        <div class="comp-meta"><div class="comp-name">Stat Card</div><div class="comp-desc">Key metric with label, value, and trend delta. Up arrow in green = positive (more gym). Up arrow in red = negative (more junk food). Context-aware colouring.</div></div>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-preview">
+          <div class="card" style="width:100%">
+            <div class="card-header"><div class="card-title">Outside Food</div><div class="card-subtitle">April 2026</div></div>
+            <div class="card-body" style="font-size:13px;color:#5F5E5A">Logged 14 times. That's 67% of days so far this month. Your busiest day is Friday.</div>
+            <div class="card-footer"><button class="btn btn-secondary btn-sm">View History</button></div>
+          </div>
+        </div>
+        <div class="comp-meta"><div class="comp-name">Content Card</div><div class="comp-desc">Header + Body + Footer structure. Use for grouped habit summaries. Max width 480px on desktop.</div><div class="comp-states"><span class="state-tag">Default</span><span class="state-tag">Loading</span><span class="state-tag">Empty</span></div></div>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-preview" style="flex-direction:column;gap:6px;width:100%;padding:16px">
+          <div style="display:flex;gap:3px">
+            <div style="font-size:10px;color:#888;width:60px">Mon</div>
+            <div style="display:flex;gap:3px;flex:1">
+              <div style="flex:1;height:32px;border-radius:4px;background:#1D9E75"></div>
+              <div style="flex:1;height:32px;border-radius:4px;background:#1D9E75"></div>
+              <div style="flex:1;height:32px;border-radius:4px;background:#D3D1C7"></div>
+              <div style="flex:1;height:32px;border-radius:4px;background:#1D9E75"></div>
+            </div>
+          </div>
+          <div style="display:flex;gap:3px">
+            <div style="font-size:10px;color:#888;width:60px">Tue</div>
+            <div style="display:flex;gap:3px;flex:1">
+              <div style="flex:1;height:32px;border-radius:4px;background:#EF9F27"></div>
+              <div style="flex:1;height:32px;border-radius:4px;background:#D3D1C7"></div>
+              <div style="flex:1;height:32px;border-radius:4px;background:#EF9F27"></div>
+              <div style="flex:1;height:32px;border-radius:4px;background:#EF9F27"></div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:4px">
+            <div style="display:flex;align-items:center;gap:4px;font-size:10px;color:#888"><div style="width:8px;height:8px;border-radius:2px;background:#1D9E75"></div>Gym</div>
+            <div style="display:flex;align-items:center;gap:4px;font-size:10px;color:#888"><div style="width:8px;height:8px;border-radius:2px;background:#EF9F27"></div>Food</div>
+            <div style="display:flex;align-items:center;gap:4px;font-size:10px;color:#888"><div style="width:8px;height:8px;border-radius:2px;background:#D3D1C7"></div>Missed</div>
+          </div>
+        </div>
+        <div class="comp-meta"><div class="comp-name">Habit Heat Map / Chart</div><div class="comp-desc">Weekly bar grid for at-a-glance pattern recognition. Green = gym done, amber = food logged, gray = missed.</div></div>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-preview" style="flex-direction:column;gap:8px;width:100%;padding:16px">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:0.5px solid #e8e6e1">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div style="width:32px;height:32px;border-radius:8px;background:#E1F5EE;display:flex;align-items:center;justify-content:center;font-size:16px">💪</div>
+              <div><div style="font-size:14px;font-weight:500">Gym</div><div style="font-size:12px;color:#888">16 sessions</div></div>
+            </div>
+            <div style="font-size:14px;font-weight:600;color:#0F6E56">76%</div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div style="width:32px;height:32px;border-radius:8px;background:#FAEEDA;display:flex;align-items:center;justify-content:center;font-size:16px">🍔</div>
+              <div><div style="font-size:14px;font-weight:500">Outside Food</div><div style="font-size:12px;color:#888">14 times</div></div>
+            </div>
+            <div style="font-size:14px;font-weight:600;color:#BA7517">67%</div>
+          </div>
+        </div>
+        <div class="comp-meta"><div class="comp-name">List Row</div><div class="comp-desc">Standard list item with icon, label, sublabel, and trailing value. 48px minimum row height. Full-row tap target.</div><div class="comp-states"><span class="state-tag">Default</span><span class="state-tag">Hover</span><span class="state-tag">Selected</span><span class="state-tag">Swipe actions</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MEDIA -->
+  <section class="section" id="media">
+    <div class="section-eyebrow">Components · Media</div>
+    <div class="section-title">Media &amp; Avatars</div>
+    <div class="section-desc">Avatar and image components with consistent sizing and accessible alt text patterns.</div>
+    <div class="comp-grid">
+      <div class="comp-card">
+        <div class="comp-preview" style="gap:12px;align-items:flex-end">
+          <div class="avatar avatar-xs avatar-green">Y</div>
+          <div class="avatar avatar-sm avatar-amber">A</div>
+          <div class="avatar avatar-md avatar-blue">JD</div>
+          <div class="avatar avatar-lg avatar-coral">RK</div>
+        </div>
+        <div class="comp-meta">
+          <div class="comp-name">Avatar</div>
+          <div class="comp-desc">Initials-based fallback when no photo is available. 4 sizes: 24, 32, 40, 56px. 4 colour variants cycled by name hash.</div>
+          <div class="comp-states"><span class="state-tag">XS 24px</span><span class="state-tag">SM 32px</span><span class="state-tag">MD 40px</span><span class="state-tag">LG 56px</span></div>
+        </div>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-preview" style="flex-direction:column;gap:8px">
+          <div style="display:flex;gap:6px">
+            <span class="tag tag-green">💪 Gym</span>
+            <span class="tag tag-amber">🍔 Food</span>
+            <span class="tag tag-gray">On track</span>
+          </div>
+          <div style="display:flex;gap:6px">
+            <span class="tag tag-blue">7-day streak</span>
+            <span class="tag tag-red">Missed</span>
+          </div>
+        </div>
+        <div class="comp-meta">
+          <div class="comp-name">Tags / Chips</div>
+          <div class="comp-desc">Categorical labels and status chips. Max 3 per list item. Tappable chips get hover/active state. Non-interactive chips: no cursor pointer.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PATTERNS -->
+  <section class="section" id="templates">
+    <div class="section-eyebrow">Patterns · Templates</div>
+    <div class="section-title">Page Templates</div>
+    <div class="section-desc">Reusable page structures that apply our grid, spacing, and component system consistently across the app.</div>
+
+    <div class="comp-grid">
+      <div class="pattern-card">
+        <div class="pattern-header" style="background:var(--green-900)">
+          <div class="pattern-title">Dashboard · Today</div>
+          <div class="pattern-sub">Primary daily view</div>
+        </div>
+        <div class="pattern-body">
+          <div style="font-size:12px;color:#5F5E5A;line-height:1.8">
+            <strong style="color:#1A1A18;font-size:13px">Layout</strong><br/>
+            — Status bar (safe area)<br/>
+            — Header: greeting + avatar (space-6 padding)<br/>
+            — Week strip: 7-day scrollable chip row<br/>
+            — Section label "TODAY" (Caption, uppercase)<br/>
+            — Habit cards (space-3 gap)<br/>
+            — Add habit CTA (dashed border card)<br/>
+            — Tab bar (safe area bottom)<br/><br/>
+            <strong style="color:#1A1A18;font-size:13px">Rules</strong><br/>
+            — Max 5 habit cards before scrolling<br/>
+            — No pagination — all habits visible<br/>
+            — FAB for quick-add on Android
+          </div>
+        </div>
+      </div>
+
+      <div class="pattern-card">
+        <div class="pattern-header" style="background:#185FA5">
+          <div class="pattern-title">Stats · Monthly</div>
+          <div class="pattern-sub">Data &amp; analytics view</div>
+        </div>
+        <div class="pattern-body">
+          <div style="font-size:12px;color:#5F5E5A;line-height:1.8">
+            <strong style="color:#1A1A18;font-size:13px">Layout</strong><br/>
+            — Month picker header with ‹ › nav<br/>
+            — Legend (food / gym / both)<br/>
+            — 7×5 calendar grid<br/>
+            — Streak pills row (2 columns)<br/>
+            — Summary cards row (2 columns)<br/>
+            — Tab bar<br/><br/>
+            <strong style="color:#1A1A18;font-size:13px">Rules</strong><br/>
+            — Future dates: 35% opacity, non-tappable<br/>
+            — Today: 1.5px green border<br/>
+            — Tap day to cycle: food → gym → both → none
+          </div>
+        </div>
+      </div>
+
+      <div class="pattern-card">
+        <div class="pattern-header" style="background:#854F0B">
+          <div class="pattern-title">Settings</div>
+          <div class="pattern-sub">Preferences &amp; account</div>
+        </div>
+        <div class="pattern-body">
+          <div style="font-size:12px;color:#5F5E5A;line-height:1.8">
+            <strong style="color:#1A1A18;font-size:13px">Layout</strong><br/>
+            — Profile card (avatar + name + email)<br/>
+            — Grouped list sections with section headers<br/>
+            — Toggle rows for notifications<br/>
+            — Disclosure rows (›) for sub-pages<br/>
+            — Destructive zone (Delete account) at bottom<br/><br/>
+            <strong style="color:#1A1A18;font-size:13px">Rules</strong><br/>
+            — Use iOS-style grouped table view on mobile<br/>
+            — Destructive actions always at bottom, separated by space-8
+          </div>
+        </div>
+      </div>
+
+      <div class="pattern-card">
+        <div class="pattern-header" style="background:#533AB7">
+          <div class="pattern-title">Onboarding</div>
+          <div class="pattern-sub">First-run experience</div>
+        </div>
+        <div class="pattern-body">
+          <div style="font-size:12px;color:#5F5E5A;line-height:1.8">
+            <strong style="color:#1A1A18;font-size:13px">Flow (3 steps max)</strong><br/>
+            1. Welcome — brand promise + CTA<br/>
+            2. Create first habit (name + frequency)<br/>
+            3. Set reminder time<br/><br/>
+            <strong style="color:#1A1A18;font-size:13px">Rules</strong><br/>
+            — Skip always available (ghost button)<br/>
+            — Progress dots visible throughout<br/>
+            — No account creation required on step 1<br/>
+            — Collect only what's needed now
+          </div>
+        </div>
+      </div>
+
+      <div class="pattern-card">
+        <div class="pattern-header" style="background:#3C3489">
+          <div class="pattern-title">Authentication</div>
+          <div class="pattern-sub">Sign in &amp; sign up</div>
+        </div>
+        <div class="pattern-body">
+          <div style="font-size:12px;color:#5F5E5A;line-height:1.8">
+            <strong style="color:#1A1A18;font-size:13px">Layout</strong><br/>
+            — Logo mark (centered)<br/>
+            — Sign in with Apple / Google (primary)<br/>
+            — Divider "or"<br/>
+            — Email + password fields<br/>
+            — Primary CTA button (full width)<br/>
+            — Forgot password (ghost, below)<br/><br/>
+            <strong style="color:#1A1A18;font-size:13px">Rules</strong><br/>
+            — Social auth always above email/password<br/>
+            — Password: show/hide toggle mandatory<br/>
+            — Auto-fill supported (autocomplete attrs)
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UI STATES -->
+  <section class="section" id="states">
+    <div class="section-eyebrow">Patterns · States</div>
+    <div class="section-title">UI States</div>
+    <div class="section-desc">Every screen can be in one of four states. Design all four — never ship a feature with an undesigned empty state.</div>
+    <div class="comp-grid">
+      <div class="comp-card">
+        <div class="comp-preview">
+          <div class="empty-state">
+            <div class="empty-icon">💪</div>
+            <div class="empty-title">No habits yet</div>
+            <div class="empty-desc">Add your first habit to start tracking your progress every day.</div>
+            <button class="btn btn-primary btn-sm">Add first habit</button>
+          </div>
+        </div>
+        <div class="comp-meta"><div class="comp-name">Empty State</div><div class="comp-desc">First-time use or cleared state. Icon + title + description + single CTA. Never show a blank screen.</div></div>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-preview" style="flex-direction:column;gap:8px;width:100%;padding:16px">
+          <div class="skeleton" style="height:16px;width:40%"></div>
+          <div class="skeleton" style="height:100px;border-radius:14px"></div>
+          <div class="skeleton" style="height:100px;border-radius:14px"></div>
+        </div>
+        <div class="comp-meta"><div class="comp-name">Loading State</div><div class="comp-desc">Show skeleton screens on initial load (&gt;300ms). Match exact dimensions of real content. Shimmer at 1.4s.</div></div>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-preview">
+          <div class="empty-state">
+            <div class="empty-icon" style="opacity:.6">🔌</div>
+            <div class="empty-title">Couldn't load habits</div>
+            <div class="empty-desc">Check your internet connection and try again.</div>
+            <button class="btn btn-secondary btn-sm">Retry</button>
+          </div>
+        </div>
+        <div class="comp-meta"><div class="comp-name">Error State</div><div class="comp-desc">Network or system errors. Always provide a retry action. Explain what happened in plain language.</div></div>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-preview">
+          <div class="empty-state">
+            <div style="font-size:40px;margin-bottom:12px">🎉</div>
+            <div class="empty-title" style="color:#0F6E56">All done for today!</div>
+            <div class="empty-desc">You've logged all your habits. Come back tomorrow to keep the streak alive.</div>
+          </div>
+        </div>
+        <div class="comp-meta"><div class="comp-name">Success / Complete State</div><div class="comp-desc">All habits logged for the day. Celebrate without being excessive. No confetti — calm acknowledgement.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DESIGN TOKENS -->
+  <section class="section" id="tokens">
+    <div class="section-eyebrow">Tokens &amp; Handoff</div>
+    <div class="section-title">Design Tokens</div>
+    <div class="section-desc">Token JSON for developer handoff. Import into your design tool (Tokens Studio) or consume directly in code via CSS variables or JS constants.</div>
+    <div class="token-block">
+<span class="token-comment">// HabitFlow Design Tokens v1.0</span>
+{
+  <span class="token-key">"color"</span><span class="token-punct">: {</span>
+    <span class="token-key">"brand"</span><span class="token-punct">: {</span>
+      <span class="token-key">"primary"</span><span class="token-punct">: {</span> <span class="token-key">"value"</span><span class="token-punct">:</span> <span class="token-val">"#1D9E75"</span><span class="token-punct">,</span> <span class="token-key">"type"</span><span class="token-punct">:</span> <span class="token-val">"color"</span> <span class="token-punct">},</span>
+      <span class="token-key">"primary-dark"</span><span class="token-punct">: {</span> <span class="token-key">"value"</span><span class="token-punct">:</span> <span class="token-val">"#0F6E56"</span> <span class="token-punct">},</span>
+      <span class="token-key">"primary-light"</span><span class="token-punct">: {</span> <span class="token-key">"value"</span><span class="token-punct">:</span> <span class="token-val">"#E1F5EE"</span> <span class="token-punct">},</span>
+      <span class="token-key">"amber"</span><span class="token-punct">: {</span> <span class="token-key">"value"</span><span class="token-punct">:</span> <span class="token-val">"#EF9F27"</span> <span class="token-punct">},</span>
+      <span class="token-key">"amber-dark"</span><span class="token-punct">: {</span> <span class="token-key">"value"</span><span class="token-punct">:</span> <span class="token-val">"#BA7517"</span> <span class="token-punct">}
+    },</span>
+    <span class="token-key">"semantic"</span><span class="token-punct">: {</span>
+      <span class="token-key">"success"</span><span class="token-punct">: {</span> <span class="token-key">"value"</span><span class="token-punct">:</span> <span class="token-val">"#1D9E75"</span> <span class="token-punct">},</span>
+      <span class="token-key">"warning"</span><span class="token-punct">: {</span> <span class="token-key">"value"</span><span class="token-punct">:</span> <span class="token-val">"#EF9F27"</span> <span class="token-punct">},</span>
+      <span class="token-key">"error"</span>  <span class="token-punct">: {</span> <span class="token-key">"value"</span><span class="token-punct">:</span> <span class="token-val">"#E24B4A"</span> <span class="token-punct">},</span>
+      <span class="token-key">"info"</span>   <span class="token-punct">: {</span> <span class="token-key">"value"</span><span class="token-punct">:</span> <span class="token-val">"#378ADD"</span> <span class="token-punct">}
+    },</span>
+    <span class="token-key">"surface"</span><span class="token-punct">: {</span>
+      <span class="token-key">"primary"</span><span class="token-punct">:   {</span> <span class="token-key">"light"</span><span class="token-punct">:</span> <span class="token-val">"#FFFFFF"</span><span class="token-punct">,</span> <span class="token-key">"dark"</span><span class="token-punct">:</span> <span class="token-val">"#1C1C1E"</span> <span class="token-punct">},</span>
+      <span class="token-key">"secondary"</span><span class="token-punct">: {</span> <span class="token-key">"light"</span><span class="token-punct">:</span> <span class="token-val">"#F7F6F2"</span><span class="token-punct">,</span> <span class="token-key">"dark"</span><span class="token-punct">:</span> <span class="token-val">"#2C2C2E"</span> <span class="token-punct">},</span>
+      <span class="token-key">"elevated"</span><span class="token-punct">:  {</span> <span class="token-key">"light"</span><span class="token-punct">:</span> <span class="token-val">"#FFFFFF"</span><span class="token-punct">,</span> <span class="token-key">"dark"</span><span class="token-punct">:</span> <span class="token-val">"#3A3A3C"</span> <span class="token-punct">}
+    },</span>
+    <span class="token-key">"text"</span><span class="token-punct">: {</span>
+      <span class="token-key">"primary"</span><span class="token-punct">:   {</span> <span class="token-key">"light"</span><span class="token-punct">:</span> <span class="token-val">"#1A1A18"</span><span class="token-punct">,</span> <span class="token-key">"dark"</span><span class="token-punct">:</span> <span class="token-val">"#F2F2F7"</span> <span class="token-punct">},</span>
+      <span class="token-key">"secondary"</span><span class="token-punct">: {</span> <span class="token-key">"light"</span><span class="token-punct">:</span> <span class="token-val">"#5F5E5A"</span><span class="token-punct">,</span> <span class="token-key">"dark"</span><span class="token-punct">:</span> <span class="token-val">"#AEAEB2"</span> <span class="token-punct">},</span>
+      <span class="token-key">"tertiary"</span><span class="token-punct">:  {</span> <span class="token-key">"light"</span><span class="token-punct">:</span> <span class="token-val">"#B4B2A9"</span><span class="token-punct">,</span> <span class="token-key">"dark"</span><span class="token-punct">:</span> <span class="token-val">"#636366"</span> <span class="token-punct">}
+    }
+  },</span>
+  <span class="token-key">"typography"</span><span class="token-punct">: {</span>
+    <span class="token-key">"fontFamily"</span><span class="token-punct">: {</span>
+      <span class="token-key">"sans"</span><span class="token-punct">: {</span> <span class="token-key">"value"</span><span class="token-punct">:</span> <span class="token-val">"-apple-system, 'Inter', 'Helvetica Neue', sans-serif"</span> <span class="token-punct">},</span>
+      <span class="token-key">"mono"</span><span class="token-punct">: {</span> <span class="token-key">"value"</span><span class="token-punct">:</span> <span class="token-val">"'SF Mono', 'Fira Code', monospace"</span> <span class="token-punct">}
+    },</span>
+    <span class="token-key">"scale"</span><span class="token-punct">: {</span>
+      <span class="token-key">"display"</span>    <span class="token-punct">: {</span> <span class="token-key">"size"</span><span class="token-punct">:</span> <span class="token-val">"48px"</span><span class="token-punct">,</span> <span class="token-key">"weight"</span><span class="token-punct">:</span> <span class="token-val">700</span><span class="token-punct">,</span> <span class="token-key">"lineHeight"</span><span class="token-punct">:</span> <span class="token-val">1.05</span> <span class="token-punct">},</span>
+      <span class="token-key">"headline1"</span>  <span class="token-punct">: {</span> <span class="token-key">"size"</span><span class="token-punct">:</span> <span class="token-val">"34px"</span><span class="token-punct">,</span> <span class="token-key">"weight"</span><span class="token-punct">:</span> <span class="token-val">700</span><span class="token-punct">,</span> <span class="token-key">"lineHeight"</span><span class="token-punct">:</span> <span class="token-val">1.10</span> <span class="token-punct">},</span>
+      <span class="token-key">"title1"</span>     <span class="token-punct">: {</span> <span class="token-key">"size"</span><span class="token-punct">:</span> <span class="token-val">"22px"</span><span class="token-punct">,</span> <span class="token-key">"weight"</span><span class="token-punct">:</span> <span class="token-val">600</span><span class="token-punct">,</span> <span class="token-key">"lineHeight"</span><span class="token-punct">:</span> <span class="token-val">1.20</span> <span class="token-punct">},</span>
+      <span class="token-key">"body"</span>       <span class="token-punct">: {</span> <span class="token-key">"size"</span><span class="token-punct">:</span> <span class="token-val">"16px"</span><span class="token-punct">,</span> <span class="token-key">"weight"</span><span class="token-punct">:</span> <span class="token-val">400</span><span class="token-punct">,</span> <span class="token-key">"lineHeight"</span><span class="token-punct">:</span> <span class="token-val">1.60</span> <span class="token-punct">},</span>
+      <span class="token-key">"caption"</span>    <span class="token-punct">: {</span> <span class="token-key">"size"</span><span class="token-punct">:</span> <span class="token-val">"11px"</span><span class="token-punct">,</span> <span class="token-key">"weight"</span><span class="token-punct">:</span> <span class="token-val">400</span><span class="token-punct">,</span> <span class="token-key">"lineHeight"</span><span class="token-punct">:</span> <span class="token-val">1.30</span> <span class="token-punct">}
+    }
+  },</span>
+  <span class="token-key">"spacing"</span><span class="token-punct">: {</span>
+    <span class="token-key">"1"</span><span class="token-punct">:</span> <span class="token-val">"4px"</span><span class="token-punct">,</span>  <span class="token-key">"2"</span><span class="token-punct">:</span> <span class="token-val">"8px"</span><span class="token-punct">,</span>  <span class="token-key">"3"</span><span class="token-punct">:</span> <span class="token-val">"12px"</span><span class="token-punct">,</span> <span class="token-key">"4"</span><span class="token-punct">:</span> <span class="token-val">"16px"</span><span class="token-punct">,</span>
+    <span class="token-key">"6"</span><span class="token-punct">:</span> <span class="token-val">"24px"</span><span class="token-punct">,</span> <span class="token-key">"8"</span><span class="token-punct">:</span> <span class="token-val">"32px"</span><span class="token-punct">,</span> <span class="token-key">"12"</span><span class="token-punct">:</span> <span class="token-val">"48px"</span><span class="token-punct">,</span> <span class="token-key">"16"</span><span class="token-punct">:</span> <span class="token-val">"64px"</span>
+  <span class="token-punct">},</span>
+  <span class="token-key">"radius"</span><span class="token-punct">: {</span>
+    <span class="token-key">"sm"</span><span class="token-punct">:</span> <span class="token-val">"6px"</span><span class="token-punct">,</span>  <span class="token-key">"md"</span><span class="token-punct">:</span> <span class="token-val">"10px"</span><span class="token-punct">,</span> <span class="token-key">"lg"</span><span class="token-punct">:</span> <span class="token-val">"14px"</span><span class="token-punct">,</span>
+    <span class="token-key">"xl"</span><span class="token-punct">:</span> <span class="token-val">"20px"</span><span class="token-punct">,</span> <span class="token-key">"full"</span><span class="token-punct">:</span> <span class="token-val">"9999px"</span>
+  <span class="token-punct">}</span>
+}
+    </div>
+  </section>
+
+  <!-- DO & DONT -->
+  <section class="section" id="dodonts">
+    <div class="section-eyebrow">Documentation</div>
+    <div class="section-title">Do's &amp; Don'ts</div>
+    <div class="section-desc">Ten rules distilled from our three design principles. These apply to every screen in HabitFlow.</div>
+    <div style="display:flex;flex-direction:column;gap:16px">
+
+      <div class="dodonts">
+        <div class="do-card"><div class="do-label">✓ Do</div><div class="dodonts-rule">Use a single Primary button per view. The most important action gets full visual weight; supporting actions recede.</div></div>
+        <div class="dont-card"><div class="dont-label">✕ Don't</div><div class="dodonts-rule">Place two Primary (green fill) buttons on the same screen. They compete and confuse — one action must win.</div></div>
+      </div>
+
+      <div class="dodonts">
+        <div class="do-card"><div class="do-label">✓ Do</div><div class="dodonts-rule">Show missed days in calendar views with gray (neutral). Data should be honest and complete — users need the full picture to improve.</div></div>
+        <div class="dont-card"><div class="dont-label">✕ Don't</div><div class="dodonts-rule">Hide missed days or remove them from the count. Selective data creates false confidence and erodes trust in the app.</div></div>
+      </div>
+
+      <div class="dodonts">
+        <div class="do-card"><div class="do-label">✓ Do</div><div class="dodonts-rule">Design empty states with a clear icon, 1-line title, and a single action CTA. Blank screens feel broken.</div></div>
+        <div class="dont-card"><div class="dont-label">✕ Don't</div><div class="dodonts-rule">Show a blank white screen when there's no data. Always provide context and a path forward.</div></div>
+      </div>
+
+      <div class="dodonts">
+        <div class="do-card"><div class="do-label">✓ Do</div><div class="dodonts-rule">Use amber (#EF9F27) exclusively for outside food, and green (#1D9E75) exclusively for gym. Colour encodes meaning — be consistent.</div></div>
+        <div class="dont-card"><div class="dont-label">✕ Don't</div><div class="dodonts-rule">Use brand colours decoratively. If a chart uses amber for something other than food, users will be confused about what it means.</div></div>
+      </div>
+
+      <div class="dodonts">
+        <div class="do-card"><div class="do-label">✓ Do</div><div class="dodonts-rule">Set input font-size to at minimum 16px on mobile. This prevents iOS from zooming into the input field on focus, disrupting the layout.</div></div>
+        <div class="dont-card"><div class="dont-label">✕ Don't</div><div class="dodonts-rule">Use 14px or smaller on mobile text inputs. iOS Safari auto-zooms to any input smaller than 16px, creating a jarring UX.</div></div>
+      </div>
+
+      <div class="dodonts">
+        <div class="do-card"><div class="do-label">✓ Do</div><div class="dodonts-rule">Use toast notifications for transient success states (3s, auto-dismiss). They confirm without interrupting flow.</div></div>
+        <div class="dont-card"><div class="dont-label">✕ Don't</div><div class="dodonts-rule">Auto-dismiss error messages. Errors must be acknowledged by the user — they cannot miss critical failure information.</div></div>
+      </div>
+
+      <div class="dodonts">
+        <div class="do-card"><div class="do-label">✓ Do</div><div class="dodonts-rule">Follow the 8px grid for all spacing. Consistent multiples of 8 create visual harmony the user feels, even if they can't name it.</div></div>
+        <div class="dont-card"><div class="dont-label">✕ Don't</div><div class="dodonts-rule">Use arbitrary spacing values like 7px, 13px, or 18px. These create misalignment that reads as "cheap" to trained eyes.</div></div>
+      </div>
+
+      <div class="dodonts">
+        <div class="do-card"><div class="do-label">✓ Do</div><div class="dodonts-rule">Provide accessible labels for all icon-only buttons (aria-label on web, accessibilityLabel on mobile). Screen reader users need context.</div></div>
+        <div class="dont-card"><div class="dont-label">✕ Don't</div><div class="dodonts-rule">Use icons without labels or ARIA attributes. A toggle icon with no accessible name is unusable for blind users.</div></div>
+      </div>
+
+      <div class="dodonts">
+        <div class="do-card"><div class="do-label">✓ Do</div><div class="dodonts-rule">Show skeleton screens that match the exact layout of real content. This reduces layout shift and sets correct expectations.</div></div>
+        <div class="dont-card"><div class="dont-label">✕ Don't</div><div class="dodonts-rule">Use generic spinners for content loads. They give no hint of what's coming and feel lazy.</div></div>
+      </div>
+
+      <div class="dodonts">
+        <div class="do-card"><div class="do-label">✓ Do</div><div class="dodonts-rule">Always pair destructive actions (delete, reset) with a confirmation modal and a clearly labelled Cancel escape.</div></div>
+        <div class="dont-card"><div class="dont-label">✕ Don't</div><div class="dodonts-rule">Execute destructive actions immediately on first tap. Accidental data deletion destroys user trust in seconds.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- IMPLEMENTATION -->
+  <section class="section" id="impl">
+    <div class="section-eyebrow">Documentation</div>
+    <div class="section-title">Implementation Guide</div>
+    <div class="section-desc">A practical checklist for engineers consuming this design system. Ship consistently and accessibly across all platforms.</div>
+
+    <div class="impl-block">
+      <div class="impl-title">1. Token Setup</div>
+      <ul class="impl-list">
+        <li>Import tokens.json into Tokens Studio (Figma) or your CSS framework</li>
+        <li>On web: expose all tokens as CSS custom properties on :root</li>
+        <li>On iOS: use Swift UIColor extensions mapped to token names</li>
+        <li>On Android: create colors.xml and dimens.xml from token values</li>
+        <li>Never hardcode a hex value — always reference a token</li>
+      </ul>
+    </div>
+
+    <div class="impl-block">
+      <div class="impl-title">2. Typography</div>
+      <ul class="impl-list">
+        <li>iOS: Use SF Pro via UIFont.preferredFont — respect Dynamic Type</li>
+        <li>Android: Roboto/Material3 mapped to our type scale sizes</li>
+        <li>Web: Load Inter from Google Fonts or self-host (font-display: swap)</li>
+        <li>Always set font-size: 16px on text inputs to prevent iOS zoom</li>
+        <li>Enable font scaling — never clamp at max 100% on accessibility sizes</li>
+      </ul>
+    </div>
+
+    <div class="impl-block">
+      <div class="impl-title">3. Accessibility (WCAG 2.1 AA)</div>
+      <ul class="impl-list">
+        <li>Minimum tap target: 44×44pt (Apple HIG) / 48×48dp (Material)</li>
+        <li>All interactive elements: aria-label or aria-labelledby on web</li>
+        <li>Focus states: 3px ring, rgba(29,158,117,.35) — never remove outline on keyboard nav</li>
+        <li>Colour is never the sole indicator of status — always pair with text or icon</li>
+        <li>Test with VoiceOver (iOS), TalkBack (Android), and screen reader (web)</li>
+        <li>Minimum contrast: 4.5:1 for body text, 3:1 for large text (18px+)</li>
+      </ul>
+    </div>
+
+    <div class="impl-block">
+      <div class="impl-title">4. Dark Mode</div>
+      <ul class="impl-list">
+        <li>Use semantic token aliases (color.surface.primary) — never direct hex values</li>
+        <li>Test every screen in both light and dark mode before shipping</li>
+        <li>iOS: use UIColor.init(dynamicProvider:) for adaptive colours</li>
+        <li>Web: use prefers-color-scheme media query on token definitions</li>
+        <li>Images: provide dark variants for any illustration with white backgrounds</li>
+      </ul>
+    </div>
+
+    <div class="impl-block">
+      <div class="impl-title">5. Animation Guidelines</div>
+      <ul class="impl-list">
+        <li>Toggle state change: 180ms ease-in-out (thumb slide)</li>
+        <li>Modal present/dismiss: 280ms spring (iOS-native feel)</li>
+        <li>Toast appear: 200ms ease-out, disappear: 200ms ease-in</li>
+        <li>Skeleton shimmer: 1.4s linear infinite (CSS keyframe)</li>
+        <li>Always respect prefers-reduced-motion — disable all animations if set</li>
+        <li>Progress bar fill: 400ms ease for habit stat updates</li>
+      </ul>
+    </div>
+
+    <div class="impl-block">
+      <div class="impl-title">6. Component Checklist (before shipping any component)</div>
+      <ul class="impl-list">
+        <li>All states designed: default, hover, active, focus, disabled, loading, error</li>
+        <li>Keyboard navigable with visible focus ring</li>
+        <li>Screen reader tested with correct role, name, and state announced</li>
+        <li>Dark mode verified at all states</li>
+        <li>Tested at Dynamic Type sizes (iOS) / Large Text (Android)</li>
+        <li>Minimum tap target met on mobile (44pt / 48dp)</li>
+        <li>Design tokens used — no hardcoded values in component styles</li>
+      </ul>
+    </div>
+
+    <div class="divider"></div>
+    <div style="text-align:center;padding:24px 0;color:var(--gray-400);font-size:13px">
+      HabitFlow Design System v1.0 · Built following Apple Human Interface Guidelines<br/>
+      <span style="color:var(--green-400);font-weight:500">Principal Designer: HabitFlow Team · April 2026</span>
+    </div>
+  </section>
+
+</main>
+</body>
+</html>

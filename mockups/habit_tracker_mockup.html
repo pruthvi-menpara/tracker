@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Habit Tracker – Daily View</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #f0efeb; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 2rem; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  .phone { width: 340px; background: #ffffff; border: 0.5px solid #d3d1c7; border-radius: 36px; overflow: hidden; }
+  .status-bar { background: #ffffff; padding: 14px 24px 6px; display: flex; justify-content: space-between; font-size: 11px; font-weight: 500; color: #888780; }
+  .header { padding: 8px 20px 12px; border-bottom: 0.5px solid #e8e6e1; }
+  .header-row { display: flex; justify-content: space-between; align-items: center; }
+  .greeting { font-size: 13px; color: #888780; }
+  .title { font-size: 20px; font-weight: 500; color: #1a1a1a; margin-top: 2px; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; background: #9FE1CB; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; color: #0F6E56; }
+  .week-strip { display: flex; gap: 4px; padding: 12px 20px 8px; }
+  .day-chip { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .day-label { font-size: 10px; color: #b4b2a9; }
+  .day-dot { width: 28px; height: 28px; border-radius: 50%; border: 0.5px solid #e8e6e1; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; color: #888780; cursor: pointer; }
+  .day-dot.today { border: 1.5px solid #1D9E75; color: #1D9E75; font-weight: 500; }
+  .day-dot.past { background: #f5f4f0; }
+  .content { padding: 8px 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .habit-card { border-radius: 14px; border: 0.5px solid #e8e6e1; overflow: hidden; }
+  .habit-header { display: flex; align-items: center; padding: 14px 16px 10px; gap: 10px; }
+  .habit-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .habit-icon.food { background: #FAEEDA; }
+  .habit-icon.gym  { background: #E1F5EE; }
+  .habit-meta { flex: 1; }
+  .habit-name { font-size: 14px; font-weight: 500; color: #1a1a1a; }
+  .habit-sub  { font-size: 11px; color: #888780; margin-top: 1px; }
+  .toggle-btn { width: 44px; height: 26px; border-radius: 13px; border: 0.5px solid #d3d1c7; background: #f5f4f0; cursor: pointer; position: relative; transition: background .2s; flex-shrink: 0; }
+  .toggle-btn.on.food { background: #EF9F27; border-color: #EF9F27; }
+  .toggle-btn.on.gym  { background: #1D9E75; border-color: #1D9E75; }
+  .toggle-knob { width: 20px; height: 20px; border-radius: 50%; background: white; position: absolute; top: 2px; left: 2px; transition: left .2s; }
+  .toggle-btn.on .toggle-knob { left: 20px; }
+  .habit-week { display: flex; gap: 5px; padding: 0 16px 14px; }
+  .week-cell { flex: 1; height: 6px; border-radius: 3px; background: #f0efeb; }
+  .week-cell.done.food { background: #EF9F27; }
+  .week-cell.done.gym  { background: #1D9E75; }
+  .week-cell.today-cell { outline: 1.5px solid #d3d1c7; outline-offset: 1px; }
+  .stats-row { display: flex; gap: 8px; padding: 0 16px 14px; }
+  .stat-box { flex: 1; background: #f5f4f0; border-radius: 10px; padding: 10px 10px 8px; }
+  .stat-val { font-size: 18px; font-weight: 500; color: #1a1a1a; }
+  .stat-val.food { color: #BA7517; }
+  .stat-val.gym  { color: #0F6E56; }
+  .stat-lbl { font-size: 10px; color: #b4b2a9; margin-top: 2px; }
+  .section-label { font-size: 11px; font-weight: 500; color: #888780; padding: 2px 0 6px; letter-spacing: .04em; }
+  .add-btn { width: 100%; padding: 12px; border: 0.5px dashed #d3d1c7; border-radius: 14px; background: transparent; color: #888780; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .add-btn:hover { background: #f5f4f0; }
+  .nav-bar { display: flex; justify-content: space-around; padding: 12px 20px 20px; border-top: 0.5px solid #e8e6e1; }
+  .nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+  .nav-dot { width: 4px; height: 4px; border-radius: 50%; }
+  .nav-dot.active { background: #1D9E75; }
+  .nav-icon { font-size: 20px; }
+  .nav-lbl { font-size: 9px; color: #b4b2a9; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar">
+    <span>9:41</span>
+    <span>●●●</span>
+  </div>
+
+  <div class="header">
+    <div class="header-row">
+      <div>
+        <div class="greeting">Tuesday, 21 Apr</div>
+        <div class="title">My Habits</div>
+      </div>
+      <div class="avatar">YO</div>
+    </div>
+  </div>
+
+  <div class="week-strip">
+    <div class="day-chip"><span class="day-label">M</span><div class="day-dot past">15</div></div>
+    <div class="day-chip"><span class="day-label">T</span><div class="day-dot past">16</div></div>
+    <div class="day-chip"><span class="day-label">W</span><div class="day-dot past">17</div></div>
+    <div class="day-chip"><span class="day-label">T</span><div class="day-dot past">18</div></div>
+    <div class="day-chip"><span class="day-label">F</span><div class="day-dot past">19</div></div>
+    <div class="day-chip"><span class="day-label">S</span><div class="day-dot past">20</div></div>
+    <div class="day-chip"><span class="day-label">S</span><div class="day-dot today">21</div></div>
+  </div>
+
+  <div class="content">
+    <div class="section-label">TODAY</div>
+
+    <div class="habit-card">
+      <div class="habit-header">
+        <div class="habit-icon food">🍔</div>
+        <div class="habit-meta">
+          <div class="habit-name">Outside Food</div>
+          <div class="habit-sub" id="food-sub">Not marked today</div>
+        </div>
+        <button class="toggle-btn food" id="food-toggle" onclick="toggle('food')">
+          <div class="toggle-knob"></div>
+        </button>
+      </div>
+      <div class="habit-week">
+        <div class="week-cell done food"></div>
+        <div class="week-cell"></div>
+        <div class="week-cell done food"></div>
+        <div class="week-cell done food"></div>
+        <div class="week-cell"></div>
+        <div class="week-cell done food"></div>
+        <div class="week-cell today-cell" id="food-today-cell"></div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-box"><div class="stat-val food" id="food-week">4</div><div class="stat-lbl">this week</div></div>
+        <div class="stat-box"><div class="stat-val food">14</div><div class="stat-lbl">this month</div></div>
+        <div class="stat-box"><div class="stat-val food">3</div><div class="stat-lbl">day streak</div></div>
+      </div>
+    </div>
+
+    <div class="habit-card">
+      <div class="habit-header">
+        <div class="habit-icon gym">💪</div>
+        <div class="habit-meta">
+          <div class="habit-name">Gym</div>
+          <div class="habit-sub" id="gym-sub">Not marked today</div>
+        </div>
+        <button class="toggle-btn gym" id="gym-toggle" onclick="toggle('gym')">
+          <div class="toggle-knob"></div>
+        </button>
+      </div>
+      <div class="habit-week">
+        <div class="week-cell done gym"></div>
+        <div class="week-cell done gym"></div>
+        <div class="week-cell"></div>
+        <div class="week-cell done gym"></div>
+        <div class="week-cell done gym"></div>
+        <div class="week-cell"></div>
+        <div class="week-cell today-cell" id="gym-today-cell"></div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-box"><div class="stat-val gym" id="gym-week">4</div><div class="stat-lbl">this week</div></div>
+        <div class="stat-box"><div class="stat-val gym">16</div><div class="stat-lbl">this month</div></div>
+        <div class="stat-box"><div class="stat-val gym">4</div><div class="stat-lbl">day streak</div></div>
+      </div>
+    </div>
+
+    <button class="add-btn">+ Add new habit</button>
+  </div>
+
+  <div class="nav-bar">
+    <div class="nav-item">
+      <div class="nav-icon">○</div>
+      <div class="nav-lbl" style="color:#0F6E56;">Today</div>
+      <div class="nav-dot active"></div>
+    </div>
+    <div class="nav-item">
+      <div class="nav-icon">□</div>
+      <div class="nav-lbl">Stats</div>
+      <div class="nav-dot"></div>
+    </div>
+    <div class="nav-item">
+      <div class="nav-icon">△</div>
+      <div class="nav-lbl">History</div>
+      <div class="nav-dot"></div>
+    </div>
+    <div class="nav-item">
+      <div class="nav-icon">◇</div>
+      <div class="nav-lbl">Profile</div>
+      <div class="nav-dot"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const state = { food: false, gym: false };
+  function toggle(habit) {
+    state[habit] = !state[habit];
+    const btn  = document.getElementById(habit + '-toggle');
+    const sub  = document.getElementById(habit + '-sub');
+    const cell = document.getElementById(habit + '-today-cell');
+    const wk   = document.getElementById(habit + '-week');
+    if (state[habit]) {
+      btn.classList.add('on');
+      sub.textContent  = habit === 'food' ? 'Ate outside today' : 'Worked out today!';
+      cell.classList.add('done', habit);
+      wk.textContent   = '5';
+    } else {
+      btn.classList.remove('on');
+      sub.textContent  = 'Not marked today';
+      cell.classList.remove('done', habit);
+      wk.textContent   = '4';
+    }
+  }
+</script>
+</body>
+</html>
