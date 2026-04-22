@@ -60,15 +60,26 @@ export async function query<Row = Record<string, unknown>>(
   return (result?.resultRows ?? []) as Row[];
 }
 
-export async function tx(fn: () => Promise<void>): Promise<void> {
-  await exec('BEGIN');
-  try {
-    await fn();
-    await exec('COMMIT');
-  } catch (err) {
-    await exec('ROLLBACK');
-    throw err;
-  }
+let txChain: Promise<void> = Promise.resolve();
+
+export function tx(fn: () => Promise<void>): Promise<void> {
+  const run = txChain.then(async () => {
+    await exec('BEGIN');
+    try {
+      await fn();
+      await exec('COMMIT');
+    } catch (err) {
+      try {
+        await exec('ROLLBACK');
+      } catch {
+        // Swallow rollback failure so the original error propagates.
+      }
+      throw err;
+    }
+  });
+  // Don't let a caller's rejection break the chain for subsequent callers.
+  txChain = run.catch(() => undefined);
+  return run;
 }
 
 /** Force-open the connection. Call once during bootstrap. */
