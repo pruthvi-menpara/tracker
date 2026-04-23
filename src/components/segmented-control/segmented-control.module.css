@@ -1,0 +1,25 @@
+.wrap {
+  display: inline-flex;
+  background: var(--bg-subtle);
+  border-radius: var(--radius-md);
+  padding: 2px;
+  width: 100%;
+}
+
+.btn {
+  flex: 1;
+  padding: 8px 12px;
+  border: none;
+  background: transparent;
+  border-radius: calc(var(--radius-md) - 2px);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--gray-600);
+  transition: background .15s, color .15s;
+}
+
+.btn[aria-pressed="true"] {
+  background: var(--bg-card);
+  color: var(--gray-900);
+  box-shadow: var(--shadow-sm);
+}
