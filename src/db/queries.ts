@@ -56,6 +56,9 @@ export async function toggleCompletion(
     await exec('DELETE FROM completions WHERE habit_id=? AND day=?', [habitId, day]);
     return;
   }
+  // Safe without tx(): the driver serializes ops and React toggles are user-paced,
+  // so this SELECT-then-mutate pair cannot interleave with another toggle for the
+  // same (habit, day). If multi-tab concurrency is ever introduced, wrap in tx().
   const existing = await query<{ day: string }>(
     'SELECT day FROM completions WHERE habit_id=? AND day=?',
     [habitId, day],
