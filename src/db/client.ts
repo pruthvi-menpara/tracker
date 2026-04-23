@@ -44,6 +44,9 @@ async function createPromiserDriver(): Promise<DbDriver> {
   });
   const dbId = openResp.dbId ?? null;
 
+  // Enable FK constraints (needed for ON DELETE CASCADE on completions).
+  await p('exec', { dbId: dbId ?? undefined, sql: 'PRAGMA foreign_keys = ON' });
+
   return {
     async execNoReturn(sql, bind) {
       await p('exec', { dbId: dbId ?? undefined, sql, bind });
@@ -107,6 +110,9 @@ async function createDirectDriver(): Promise<DbDriver> {
       returnValue?: 'resultRows' | 'saveSql' | 'this';
     }) => unknown;
   };
+
+  // Enable FK constraints (needed for ON DELETE CASCADE on completions).
+  db.exec({ sql: 'PRAGMA foreign_keys = ON' });
 
   return {
     async execNoReturn(sql, bind) {
