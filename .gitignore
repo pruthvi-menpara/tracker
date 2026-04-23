@@ -1,3 +1,11 @@
+# tsc emit artifacts — noEmit is set but this protects against accidental re-emit
+src/**/*.js
+src/**/*.js.map
+vite.config.js
+vite.config.js.map
+vitest.config.js
+vitest.config.js.map
+
 node_modules/
 dist/
 dist-ssr/
