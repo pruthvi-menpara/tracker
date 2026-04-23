@@ -30,4 +30,18 @@ declare module '@sqlite.org/sqlite-wasm' {
   export function sqlite3Worker1Promiser(
     config?: Sqlite3Worker1PromiserConfig,
   ): Sqlite3Worker1Promiser;
+
+  /**
+   * In-process init used for environments without a Worker (e.g. vitest +
+   * happy-dom). Returns the sqlite3 namespace, including `oo1.DB`. The
+   * upstream types ship this as a default export too, but because this
+   * ambient module declaration overrides the package's own, we re-declare it
+   * here with a permissive shape.
+   */
+  const sqlite3InitModule: (opts?: {
+    locateFile?: (path: string, prefix: string) => string;
+    print?: (msg: string) => void;
+    printErr?: (msg: string) => void;
+  }) => Promise<unknown>;
+  export default sqlite3InitModule;
 }

@@ -1,63 +1,140 @@
-import { sqlite3Worker1Promiser } from '@sqlite.org/sqlite-wasm';
+import sqlite3InitModule, {
+  sqlite3Worker1Promiser,
+} from '@sqlite.org/sqlite-wasm';
 
 type Promiser = ReturnType<typeof sqlite3Worker1Promiser>;
 
 type Bind = null | string | number | boolean | Uint8Array;
 
-let promiserPromise: Promise<Promiser> | null = null;
-let dbId: string | null = null;
+/**
+ * Module-private driver abstraction. Both drivers expose the same minimal
+ * shape; public `exec`/`query` are thin wrappers over the selected driver.
+ */
+interface DbDriver {
+  execNoReturn(sql: string, bind: Bind[]): Promise<void>;
+  queryRows<Row>(sql: string, bind: Bind[]): Promise<Row[]>;
+}
 
-async function getPromiser(): Promise<Promiser> {
-  if (promiserPromise) return promiserPromise;
+let driverPromise: Promise<DbDriver> | null = null;
 
-  promiserPromise = new Promise((resolve) => {
-    let p: Promiser;
-    p = sqlite3Worker1Promiser({
-      onready: () => resolve(p),
+async function getDriver(): Promise<DbDriver> {
+  if (driverPromise) return driverPromise;
+  driverPromise =
+    typeof Worker !== 'undefined'
+      ? createPromiserDriver()
+      : createDirectDriver();
+  return driverPromise;
+}
+
+/**
+ * Browser driver: uses the Worker1 Promiser with the OPFS-SAH-Pool VFS so the
+ * database persists without requiring COOP/COEP headers.
+ */
+async function createPromiserDriver(): Promise<DbDriver> {
+  const p = await new Promise<Promiser>((resolve) => {
+    let promiser: Promiser;
+    promiser = sqlite3Worker1Promiser({
+      onready: () => resolve(promiser),
     });
   });
 
-  const p = await promiserPromise;
-
-  // Open a persistent database using OPFS-SAH-Pool VFS (no COOP/COEP required).
   const openResp = await p('open', {
     filename: 'file:habitflow.sqlite3',
     vfs: 'opfs-sahpool',
   });
-  dbId = openResp.dbId ?? null;
+  const dbId = openResp.dbId ?? null;
 
-  return p;
+  return {
+    async execNoReturn(sql, bind) {
+      await p('exec', { dbId: dbId ?? undefined, sql, bind });
+    },
+    async queryRows<Row>(sql: string, bind: Bind[]): Promise<Row[]> {
+      const resp = await p('exec', {
+        dbId: dbId ?? undefined,
+        sql,
+        bind,
+        returnValue: 'resultRows',
+        rowMode: 'object',
+      });
+      const result = resp.result as { resultRows?: Row[] } | undefined;
+      return (result?.resultRows ?? []) as Row[];
+    },
+  };
 }
 
-async function call<T = unknown>(
-  type: 'exec',
-  args: {
-    sql: string;
-    bind?: Bind[];
-    returnValue?: 'resultRows' | 'saveSql';
-    rowMode?: 'object' | 'array';
-  },
-): Promise<T> {
-  const p = await getPromiser();
-  const resp = await p(type, { dbId: dbId ?? undefined, ...args });
-  return resp.result as T;
+/**
+ * Test driver: no Worker available (happy-dom). Initializes sqlite-wasm
+ * in-process and opens an in-memory database via the oo1 API.
+ *
+ * happy-dom's `fetch` refuses `file://` URLs, which blocks the default
+ * Emscripten loader from reading `sqlite3.wasm` off disk. We pre-load the
+ * binary via Node's `fs` and hand it to the init module as `wasmBinary`,
+ * which bypasses the fetch entirely (see sqlite3-bundler-friendly.mjs:
+ * `instantiateAsync` → `instantiateArrayBuffer` → `getBinary`).
+ */
+async function createDirectDriver(): Promise<DbDriver> {
+  const initOpts: Record<string, unknown> = {};
+  // Only attempt the fs preload if we're actually running under Node (vitest
+  // always is). Keeps the code a no-op if this branch is ever reached from a
+  // real browser (shouldn't happen — Worker is defined there).
+  const proc = (globalThis as { process?: { versions?: { node?: string }; cwd?: () => string } })
+    .process;
+  if (proc?.versions?.node && proc.cwd) {
+    const [{ readFile }, path] = await Promise.all([
+      import('node:fs/promises'),
+      import('node:path'),
+    ]);
+    const wasmPath = path.join(
+      proc.cwd(),
+      'node_modules/@sqlite.org/sqlite-wasm/sqlite-wasm/jswasm/sqlite3.wasm',
+    );
+    initOpts.wasmBinary = await readFile(wasmPath);
+  }
+  const sqlite3 = await (
+    sqlite3InitModule as unknown as (
+      opts?: Record<string, unknown>,
+    ) => Promise<unknown>
+  )(initOpts);
+  // oo1.DB is present at runtime but not fully typed for all overloads; use
+  // a permissive cast rather than augmenting the declaration file.
+  const db = new (sqlite3 as unknown as {
+    oo1: { DB: new (filename: string, flags: string) => unknown };
+  }).oo1.DB(':memory:', 'c') as {
+    exec: (opts: {
+      sql: string;
+      bind?: Bind[];
+      rowMode?: 'object' | 'array';
+      returnValue?: 'resultRows' | 'saveSql' | 'this';
+    }) => unknown;
+  };
+
+  return {
+    async execNoReturn(sql, bind) {
+      db.exec({ sql, bind });
+    },
+    async queryRows<Row>(sql: string, bind: Bind[]): Promise<Row[]> {
+      const rows = db.exec({
+        sql,
+        bind,
+        rowMode: 'object',
+        returnValue: 'resultRows',
+      }) as Row[] | undefined;
+      return (rows ?? []) as Row[];
+    },
+  };
 }
 
 export async function exec(sql: string, bind: Bind[] = []): Promise<void> {
-  await call<void>('exec', { sql, bind });
+  const d = await getDriver();
+  await d.execNoReturn(sql, bind);
 }
 
 export async function query<Row = Record<string, unknown>>(
   sql: string,
   bind: Bind[] = [],
 ): Promise<Row[]> {
-  const result = await call<{ resultRows: Row[] }>('exec', {
-    sql,
-    bind,
-    returnValue: 'resultRows',
-    rowMode: 'object',
-  });
-  return (result?.resultRows ?? []) as Row[];
+  const d = await getDriver();
+  return d.queryRows<Row>(sql, bind);
 }
 
 let txChain: Promise<void> = Promise.resolve();
@@ -84,5 +161,5 @@ export function tx(fn: () => Promise<void>): Promise<void> {
 
 /** Force-open the connection. Call once during bootstrap. */
 export async function openDatabase(): Promise<void> {
-  await getPromiser();
+  await getDriver();
 }
