@@ -4,14 +4,11 @@ import { NavBar } from './components/nav-bar/nav-bar';
 import { TodayScreen } from './screens/today/today';
 import { StatsScreen } from './screens/stats/stats';
 import { HistoryScreen } from './screens/history/history';
+import { ProfileScreen } from './screens/profile/profile';
 import { HabitFormSheet, type HabitDraft } from './components/habit-form-sheet/habit-form-sheet';
 import { openDatabase } from './db/client';
 import { runMigrations } from './db/migrations';
 import { useHabits } from './hooks/use-habits';
-
-function Placeholder({ name }: { name: string }) {
-  return <div style={{ padding: 24 }}>{name} screen (coming next)</div>;
-}
 
 function uuidV4(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
@@ -71,7 +68,7 @@ function Shell() {
             />
             <Route path="/stats" element={<StatsScreen />} />
             <Route path="/history" element={<HistoryScreen />} />
-            <Route path="/profile" element={<Placeholder name="Profile" />} />
+            <Route path="/profile" element={<ProfileScreen />} />
             <Route path="*" element={<Navigate to="/today" replace />} />
           </Routes>
         </main>
