@@ -1,0 +1,43 @@
+.screen { display: flex; flex-direction: column; }
+
+.header {
+  padding: 14px 20px 12px;
+  border-bottom: 0.5px solid var(--border-subtle);
+}
+.topRow { display: flex; align-items: center; justify-content: space-between; }
+.monthNav { display: flex; align-items: center; gap: 10px; }
+.arrow {
+  font-size: 18px; color: var(--gray-400);
+  background: none; border: none; padding: 4px 8px;
+}
+.monthTitle { font-size: 17px; font-weight: 500; color: var(--gray-900); }
+
+.legend { display: flex; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+.legendItem { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--gray-400); }
+.legendDot { width: 8px; height: 8px; border-radius: 50%; background: var(--habit-color); }
+
+.streakRow { display: flex; gap: 8px; padding: 0 16px 12px; flex-wrap: wrap; }
+.streakPill {
+  flex: 1 1 140px;
+  border: 0.5px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 8px 10px;
+  display: flex; align-items: center; gap: 8px;
+  background: var(--bg-card);
+}
+.streakIcon { font-size: 16px; }
+.streakNum { font-size: 14px; font-weight: 500; color: var(--habit-strong); }
+.streakDesc { font-size: 10px; color: var(--gray-400); }
+
+.summary { display: flex; gap: 8px; padding: 0 16px 16px; flex-wrap: wrap; }
+.sumCard {
+  flex: 1 1 140px;
+  background: var(--bg-subtle);
+  border-radius: var(--radius-lg);
+  padding: 10px 12px;
+}
+.sumIcon { font-size: 16px; margin-bottom: 4px; }
+.sumVal  { font-size: 20px; font-weight: 500; color: var(--habit-strong); }
+.sumLbl  { font-size: 10px; color: var(--gray-400); margin-top: 1px; }
+.sumBarWrap { margin-top: 8px; height: 4px; background: var(--border-subtle); border-radius: 2px; overflow: hidden; }
+.sumBar { height: 100%; background: var(--habit-color); border-radius: 2px; }

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { NavBar } from './components/nav-bar/nav-bar';
 import { TodayScreen } from './screens/today/today';
+import { StatsScreen } from './screens/stats/stats';
 import { HabitFormSheet, type HabitDraft } from './components/habit-form-sheet/habit-form-sheet';
 import { openDatabase } from './db/client';
 import { runMigrations } from './db/migrations';
@@ -67,7 +68,7 @@ function Shell() {
                 />
               }
             />
-            <Route path="/stats" element={<Placeholder name="Stats" />} />
+            <Route path="/stats" element={<StatsScreen />} />
             <Route path="/history" element={<Placeholder name="History" />} />
             <Route path="/profile" element={<Placeholder name="Profile" />} />
             <Route path="*" element={<Navigate to="/today" replace />} />
