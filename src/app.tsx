@@ -24,7 +24,7 @@ function uuidV4(): string {
 
 function Shell() {
   const { settings, update: updateSettings, loading: settingsLoading } = useSettings();
-  const { habits, create, update, archive } = useHabits();
+  const { habits, create, update, archive, refresh: refreshHabits } = useHabits();
   const [sheet, setSheet] = useState<{ mode: 'create' } | { mode: 'edit'; habitId: string } | null>(null);
 
   if (settingsLoading) {
@@ -35,6 +35,7 @@ function Shell() {
       <OnboardingScreen
         onComplete={async () => {
           await updateSettings({ onboardedAt: new Date().toISOString() });
+          await refreshHabits();
         }}
       />
     );
