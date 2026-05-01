@@ -1,0 +1,18 @@
+.screen { display: flex; flex-direction: column; }
+.header { padding: 14px 20px 12px; border-bottom: 0.5px solid var(--border-subtle); }
+.title { font-size: 20px; font-weight: 500; color: var(--gray-900); }
+
+.filters { display: flex; gap: 6px; padding: 12px 16px 4px; flex-wrap: wrap; }
+.chip {
+  padding: 6px 10px;
+  border-radius: var(--radius-full);
+  border: 0.5px solid var(--border-subtle);
+  background: var(--bg-card);
+  font-size: 12px;
+  color: var(--gray-600);
+}
+.chip[aria-pressed="true"] { background: var(--habit-tint); color: var(--habit-strong); border-color: var(--habit-color); }
+
+.block { padding: 12px 16px; }
+.blockTitle { font-size: 13px; font-weight: 500; color: var(--gray-900); margin-bottom: 4px; }
+.blockSub   { font-size: 11px; color: var(--gray-400); margin-bottom: 6px; }
