@@ -9,6 +9,8 @@ import { HabitFormSheet, type HabitDraft } from './components/habit-form-sheet/h
 import { openDatabase } from './db/client';
 import { runMigrations } from './db/migrations';
 import { useHabits } from './hooks/use-habits';
+import { OnboardingScreen } from './screens/onboarding/onboarding';
+import { useSettings } from './hooks/use-settings';
 
 function uuidV4(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
@@ -21,8 +23,22 @@ function uuidV4(): string {
 }
 
 function Shell() {
+  const { settings, update: updateSettings, loading: settingsLoading } = useSettings();
   const { habits, create, update, archive } = useHabits();
   const [sheet, setSheet] = useState<{ mode: 'create' } | { mode: 'edit'; habitId: string } | null>(null);
+
+  if (settingsLoading) {
+    return <div className="app-shell" style={{ padding: 24 }}>Loading…</div>;
+  }
+  if (!settings.onboardedAt) {
+    return (
+      <OnboardingScreen
+        onComplete={async () => {
+          await updateSettings({ onboardedAt: new Date().toISOString() });
+        }}
+      />
+    );
+  }
 
   const editingHabit = sheet?.mode === 'edit' ? habits.find((h) => h.id === sheet.habitId) : undefined;
 
