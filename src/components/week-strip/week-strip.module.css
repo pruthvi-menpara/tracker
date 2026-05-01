@@ -1,0 +1,8 @@
+.strip { display: flex; gap: 4px; padding: 12px 20px 8px; }
+.chip { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: none; padding: 0; }
+.label { font-size: 10px; color: var(--gray-400); }
+.dot { width: 28px; height: 28px; border-radius: 50%; border: 0.5px solid var(--border-subtle); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; color: var(--gray-400); }
+.chip[data-state="past"] .dot { background: var(--bg-subtle); }
+.chip[data-state="today"] .dot { border: 1.5px solid var(--green-400); color: var(--green-400); }
+.chip[data-state="future"] .dot { opacity: 0.4; }
+.chip[data-focal="true"] .dot { box-shadow: 0 0 0 2px var(--green-400); }
