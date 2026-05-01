@@ -1,0 +1,10 @@
+.wrap { display: flex; flex-direction: column; gap: 10px; }
+.stepper { display: flex; align-items: center; gap: 12px; }
+.stepperBtn {
+  width: 32px; height: 32px;
+  border-radius: var(--radius-md);
+  border: 0.5px solid var(--border-subtle);
+  background: var(--bg-card);
+  font-size: 18px;
+}
+.stepperVal { font-size: 14px; font-weight: 500; min-width: 60px; text-align: center; }
