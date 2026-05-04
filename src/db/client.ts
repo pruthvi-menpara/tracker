@@ -17,6 +17,28 @@ interface DbDriver {
 
 let driverPromise: Promise<DbDriver> | null = null;
 
+/**
+ * The Worker1 Promiser rejects with the response envelope itself, not a real
+ * Error. Pull the underlying message out so callers see something readable.
+ */
+function extractError(err: unknown): Error {
+  if (err instanceof Error) return err;
+  if (typeof err === 'object' && err !== null) {
+    const e = err as {
+      result?: { message?: string; name?: string };
+      message?: string;
+    };
+    const msg = e.result?.message ?? e.message;
+    if (typeof msg === 'string' && msg.length) {
+      const out = new Error(msg);
+      if (e.result?.name) out.name = e.result.name;
+      return out;
+    }
+    return new Error(JSON.stringify(err));
+  }
+  return new Error(String(err));
+}
+
 async function getDriver(): Promise<DbDriver> {
   if (driverPromise) return driverPromise;
   driverPromise =
@@ -27,8 +49,11 @@ async function getDriver(): Promise<DbDriver> {
 }
 
 /**
- * Browser driver: uses the Worker1 Promiser with the OPFS-SAH-Pool VFS so the
- * database persists without requiring COOP/COEP headers.
+ * Browser driver: uses the Worker1 Promiser. Tries the OPFS VFS first (auto-
+ * installed by the bundler-friendly worker when SharedArrayBuffer + COOP/COEP
+ * are available, which gives us persistent storage). Falls back to the default
+ * in-memory VFS otherwise so the app still loads — data won't survive reload
+ * in that case.
  */
 async function createPromiserDriver(): Promise<DbDriver> {
   const p = await new Promise<Promiser>((resolve) => {
@@ -38,22 +63,38 @@ async function createPromiserDriver(): Promise<DbDriver> {
     });
   });
 
-  const openResp = await p('open', {
-    filename: 'file:habitflow.sqlite3',
-    vfs: 'opfs-sahpool',
-  });
+  let openResp: Awaited<ReturnType<Promiser>>;
+  try {
+    openResp = await p('open', {
+      filename: 'file:habitflow.sqlite3?vfs=opfs',
+      vfs: 'opfs',
+    });
+  } catch (err) {
+    console.warn(
+      'HabitFlow: OPFS unavailable, falling back to in-memory DB (data will not persist).',
+      extractError(err),
+    );
+    openResp = await p('open', { filename: ':memory:' });
+  }
   const dbId = openResp.dbId ?? null;
 
+  async function pexec(args: Record<string, unknown>) {
+    try {
+      return await p('exec', { dbId: dbId ?? undefined, ...args });
+    } catch (err) {
+      throw extractError(err);
+    }
+  }
+
   // Enable FK constraints (needed for ON DELETE CASCADE on completions).
-  await p('exec', { dbId: dbId ?? undefined, sql: 'PRAGMA foreign_keys = ON' });
+  await pexec({ sql: 'PRAGMA foreign_keys = ON' });
 
   return {
     async execNoReturn(sql, bind) {
-      await p('exec', { dbId: dbId ?? undefined, sql, bind });
+      await pexec({ sql, bind });
     },
     async queryRows<Row>(sql: string, bind: Bind[]): Promise<Row[]> {
-      const resp = await p('exec', {
-        dbId: dbId ?? undefined,
+      const resp = await pexec({
         sql,
         bind,
         returnValue: 'resultRows',

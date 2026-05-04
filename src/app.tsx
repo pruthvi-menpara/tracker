@@ -105,13 +105,30 @@ function Shell() {
 
 export function App() {
   const [ready, setReady] = useState(false);
+  const [bootError, setBootError] = useState<Error | null>(null);
   useEffect(() => {
     (async () => {
-      await openDatabase();
-      await runMigrations();
-      setReady(true);
+      try {
+        await openDatabase();
+        await runMigrations();
+        setReady(true);
+      } catch (err) {
+        console.error('HabitFlow bootstrap failed:', err);
+        setBootError(err instanceof Error ? err : new Error(String(err)));
+      }
     })();
   }, []);
+  if (bootError) {
+    return (
+      <div className="app-shell" style={{ padding: 24 }}>
+        <h2 style={{ marginBottom: 8 }}>Couldn't open the database</h2>
+        <p style={{ color: '#5F5E5A', fontSize: 13, marginBottom: 12 }}>
+          {bootError.message}
+        </p>
+        <pre style={{ fontSize: 11, color: '#888', overflow: 'auto' }}>{bootError.stack}</pre>
+      </div>
+    );
+  }
   if (!ready) return <div className="app-shell" style={{ padding: 24 }}>Loading…</div>;
   return <Shell />;
 }
